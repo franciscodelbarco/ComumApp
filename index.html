@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comum - bottom up</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="theme-color" content="#185fa5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Comum">
+<style>
+  :root{
+    --bg:#f4f3ef;--card:#fff;--line:#e4e2da;--txt:#23231f;--muted:#6f6e68;
+    --info:#185fa5;--info-bg:#e6f1fb;--ok:#0f6e56;--ok-bg:#e1f5ee;
+    --warn:#854f0b;--warn-bg:#faeeda;--pur:#534ab7;--pur-bg:#eeedfe;--bad:#a3242c;--bad-bg:#fbe7e6;
+  }
+  [data-theme="dark"]{
+    --bg:#17171a;--card:#212226;--line:#34353b;--txt:#e9e8e6;--muted:#9a9a98;
+    --info:#6fb1f2;--info-bg:#183049;--ok:#5fd3ae;--ok-bg:#123128;
+    --warn:#e8b368;--warn-bg:#3a2c12;--pur:#b3a8f7;--pur-bg:#2a2650;--bad:#f2909a;--bad-bg:#3a1518;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+  .wrap{max-width:430px;margin:18px auto;padding:0 12px}
+  .phone{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:680px}
+  header{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  main{padding:14px;flex:1}
+  nav{display:flex;border-top:1px solid var(--line)}
+  nav button{flex:1;background:none;border:none;padding:9px 0;font-size:11px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button.on{color:var(--info);font-weight:600}
+  nav .ic{font-size:15px;line-height:1}
+  h2{font-size:15px;margin:0 0 2px}
+  .k{font-size:12px;color:var(--muted);margin:2px 0}
+  .card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .card.tap{cursor:pointer}.card.tap:active{background:color-mix(in srgb, var(--card) 90%, var(--txt))}
+  .row{display:flex;align-items:center;gap:6px}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px}
+  .pill.info{background:var(--info-bg);color:var(--info)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.mut{background:var(--line);color:var(--muted)}.pill.pur{background:var(--pur-bg);color:var(--pur)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .bar{height:7px;border-radius:999px;background:var(--line);overflow:hidden;margin:4px 0}
+  .bar>i{display:block;height:100%;background:var(--info)}
+  button.btn{font-size:12px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);cursor:pointer}
+  button.btn:active{transform:scale(.99)}
+  button.btn.pri{background:var(--info);color:#fff;border-color:var(--info)}
+  button.btn.full{width:100%;margin-top:6px}
+  .av{width:30px;height:30px;border-radius:50%;background:var(--info-bg);color:var(--info);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:0 0 auto}
+  .av.sm{width:24px;height:24px;font-size:10px}
+  .av.big{width:44px;height:44px;font-size:15px}
+  .logitem{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;font-size:13px}
+  .logitem .t{font-size:11px;color:var(--muted)}
+  .pick{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer}
+  .pick.on{border-color:var(--info);background:var(--info-bg)}
+  select.sel{font-size:12px;padding:6px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--card);color:var(--txt);margin-top:4px}
+  input.tin{font-size:13px;padding:7px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--card);color:var(--txt)}
+  .tiny{font-size:11px;color:var(--muted)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone">
+    <main id="screen"></main>
+    <nav id="nav"></nav>
+  </div>
+  <div style="text-align:center;margin:10px 0">
+    <div style="border:1px dashed var(--line);border-radius:10px;padding:7px;margin-bottom:8px;font-size:11px;color:var(--muted)">
+      <span id="testBarLabel"></span>
+      <select id="who" onchange="dispatch('setUser',this.value)" style="font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt)"></select>
+      &middot; <button class="btn" id="advanceBtn" data-act="advance"></button><span id="clock"></span>
+      &middot; <select id="langSel" onchange="dispatch('setLang',this.value)" style="font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt)"><option value="pt">PT</option><option value="en">EN</option></select>
+      <select id="themeSel" onchange="dispatch('setTheme',this.value)" style="font-size:12px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt)"><option value="light">&#9728;</option><option value="dark">&#9789;</option></select>
+    </div>
+    <button class="btn" id="resetBtn" data-act="reset"></button> <button class="btn" id="clearBtn" data-act="clear"></button>
+  </div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/state.js"></script>
+<script src="js/currency.js"></script>
+<script src="js/commons.js"></script>
+<script src="js/catastrophe.js"></script>
+<script src="js/domains.js"></script>
+<script src="js/biomes.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/faults.js"></script>
+<script src="js/voting.js"></script>
+<script src="js/apportionment.js"></script>
+<script src="js/exit.js"></script>
+<script src="js/amendments.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/app-state.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
