@@ -75,6 +75,9 @@ function screenBiome(){
   const b = biome(S.current); if(!b){ S.current = null; return screenBiomes(); }
   const tab = S.biomeTab || 'wall';
   let h = '<div class="row" style="margin-bottom:4px"><button class="btn" data-act="go" data-id="biomes">&lsaquo;</button><h2 style="margin:0">' + escapeHtml(biomeName(b)) + '</h2>' + (isInCatastrophe(S.engine, b.name) ? '<span class="pill bad">' + t('catastrophe_pill') + '</span>' : '') + '</div>';
+  // hierarchy, navigable in both directions (11.5-11.7)
+  if(b.parent) h += '<div class="tags"><span class="chip" data-act="biome" data-id="' + escapeHtml(b.parent) + '">&uarr; ' + t('inside_of', escapeHtml(biomeName(biome(b.parent)))) + '</span></div>';
+  if(b.subBiomes.length) h += '<div class="tags">' + b.subBiomes.map(sub => '<span class="chip" data-act="biome" data-id="' + escapeHtml(sub) + '">&darr; ' + escapeHtml(biomeName(biome(sub))) + '</span>').join('') + '</div>';
   h += '<div class="seg" style="margin-bottom:6px">' + biomeTabs().map(x => '<button class="btn' + (tab === x[0] ? ' pri' : '') + '" data-act="biomeTab" data-id="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   if(tab === 'wall') return h + wallFeed(b.name);
   if(tab === 'domains') return h + screenDomains(b);
@@ -99,6 +102,16 @@ function screenMembers(b){
   const addable = Object.keys(S.engine.people).filter(personId => !b.members.has(personId));
   if(addable.length) h += '<select class="sel" onchange="dispatch(\'joinBiome\',\'' + b.name + '\',this.value)"><option value="">' + t('select_add_person') + '</option>' + addable.map(personId => '<option value="' + personId + '">' + escapeHtml(personName(personId)) + '</option>').join('') + '</select>';
   h += '<button class="btn full" data-act="newPerson" style="margin-top:6px">' + t('btn_new_person') + '</button>';
+
+  // --- casas dentro de casas (11.5-11.7) ---
+  h += '<div class="card" style="margin-top:12px"><span class="pill pur">' + t('subbiomes_title') + '</span>';
+  h += '<div class="tiny" style="margin-top:4px">' + t('nesting_help') + '</div>';
+  if(b.subBiomes.length) h += '<div class="tags" style="margin-top:6px">' + b.subBiomes.map(sub => '<span class="chip" data-act="biome" data-id="' + escapeHtml(sub) + '">' + escapeHtml(biomeName(biome(sub))) + ' &darr;</span>').join('') + '</div>';
+  h += '<div class="seg" style="margin-top:6px">' +
+       '<button class="btn mini" data-act="newSubBiome" data-id="' + escapeHtml(b.name) + '">' + t('btn_new_subbiome') + '</button>' +
+       '<button class="btn mini" data-act="nestExisting" data-id="' + escapeHtml(b.name) + '">' + t('btn_nest_existing') + '</button>' +
+       (b.parent ? '<button class="btn mini" data-act="detachBiome" data-id="' + escapeHtml(b.name) + '">' + t('btn_detach') + '</button>' : '') +
+       '</div></div>';
   return h;
 }
 

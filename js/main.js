@@ -115,6 +115,34 @@ function dispatch(action, id, x){
     S.draft = null; go('biome', name);
   });
 
+  // --- casas dentro de casas (11.5-11.7) ---
+  if(action === 'newSubBiome') return attempt(() => {
+    const name = prompt(t('ask_subbiome_name')); if(!name) return;
+    createBiome(S.engine, name.trim(), id);          // 11.5: vazia, livre, sem autorização
+    pushLog(S, t('ev_subbiome_created', personName(S.me), name.trim(), id));
+    go('biome', name.trim());
+  });
+  if(action === 'nestExisting') return attempt(() => {
+    const parentName = id;
+    // só casas livres: 11.6 proíbe estar dentro de duas, e proíbe o ciclo
+    const forbidden = descendantsOf(S.engine, parentName);
+    const candidates = Object.keys(S.engine.biomes).filter(n =>
+      n !== parentName && !S.engine.biomes[n].parent && !forbidden.has(n));
+    if(!candidates.length) return alert(t('alert_no_nestable'));
+    const pick = prompt(t('ask_nest_which', candidates.map((n, i) => (i + 1) + '. ' + n).join('\n')));
+    const i = parseInt(pick, 10) - 1; if(isNaN(i) || !candidates[i]) return;
+    const childName = candidates[i];
+    approveNesting(childName, parentName);
+  });
+  if(action === 'detachBiome') return attempt(() => {
+    const child = S.engine.biomes[id];
+    if(!confirm(t('confirm_detach', id, child.parent))) return;
+    const parentName = child.parent;
+    const taken = detachBiome(S.engine, id);          // 11.7: livre, ninguém autoriza
+    pushLog(S, t('ev_detached', id, parentName, taken));
+    render();
+  });
+
   if(action === 'newCollab') return attempt(() => {
     const others = Object.keys(S.engine.biomes).filter(n => n !== S.current);
     if(others.length < 1) return alert(t('alert_need_other_biome'));
@@ -146,6 +174,40 @@ function dispatch(action, id, x){
     S.posts.unshift({ id: uid('post'), biome: id || '', by: S.me, text, ts: Date.now() });
     composeText = ''; render();
   });
+}
+
+/* 11.6 — aninhar exige a decisão interna das DUAS casas. Cada pessoa só pode aprovar pela
+   casa a que pertence, por isso o pedido fica pendente até os dois lados terem votado: se o
+   utilizador não pertencer aos dois, muda de pessoa nos controlos de teste e aprova o outro
+   lado. A casa de cima vazia dispensa a sua parte (não há quem seja arrastado). O que decide
+   é sempre o motor — isto aqui só recolhe as autorizações. */
+function approveNesting(childName, parentName){
+  const key = childName + '>' + parentName;
+  S.pendingNesting = S.pendingNesting || {};
+  const pending = S.pendingNesting[key] || {};
+  const sideOf = biomeName_ => effectiveMembers(S.engine, biomeName_).has(S.me) ? biomeName_ : null;
+  const side = sideOf(childName) || sideOf(parentName);
+  if(!side) return alert(t('alert_rejected', 'não pertences a nenhuma das duas casas'));
+  // decisão interna dessa casa: assunto próprio, votado e aprovado (padrão de 11.2)
+  const internalDomain = 'nesting:' + key + ':' + side;
+  if(!S.engine.domains[internalDomain]) createDomain(S.engine, internalDomain, side);
+  if(!(S.me in S.engine.domains[internalDomain].declarations)) declareAffected(S.engine, S.me, internalDomain);
+  const matterId = uid('nest');
+  openMatter(S.engine, internalDomain, matterId, S.me, 0);
+  vote(S.engine, S.me, matterId, true);
+  if(closeMatter(S.engine, matterId) !== 'approved') return alert(t('alert_collab_not_approved'));
+  pending[side === childName ? 'child' : 'parent'] = matterId;
+  S.pendingNesting[key] = pending;
+  pushLog(S, t('ev_nest_approved_side', personName(S.me), side));
+  const parentEmpty = effectiveMembers(S.engine, parentName).size === 0;
+  if(pending.child && (pending.parent || parentEmpty)){
+    nestBiome(S.engine, childName, parentName, pending);
+    delete S.pendingNesting[key];
+    pushLog(S, t('ev_nested', childName, parentName));
+    return go('biome', parentName);
+  }
+  alert(pending.child ? t('nesting_pending_child') : t('nesting_pending_parent'));
+  render();
 }
 
 function go(screen, a, b, tab){ S.screen = screen; if(a !== undefined) S.current = a; if(b !== undefined) S.currentMatter = b; if(tab) S.biomeTab = tab; render(); }

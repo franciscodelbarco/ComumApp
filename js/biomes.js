@@ -41,6 +41,82 @@ function biomeOf(state, personId){
 }
 function removeFromBiomes(state, personId){ Object.values(state.biomes).forEach(b => b.members.delete(personId)); }
 
+/* --- nesting (art. 11.5-11.7, new in v5.1) ---
+   The text assumed houses inside houses (0.2, 1.6, 4.5) without ever saying how one gets
+   in or out — and both engines could only nest at birth. Nesting isn't tidying: the lower
+   house's people start counting in the upper house's electorate (1.6) and the economies
+   merge (4.5). It is STRONGER than a collaboration, so it can't be cheaper: 11.6 requires
+   the internal decision of BOTH houses, the same way 11.2 does for the weaker relation.
+   Leaving is free (11.7), otherwise nesting would be a roach motel. */
+
+function descendantsOf(state, biome){
+  const out = new Set();
+  const b = state.biomes[biome];
+  if(!b) return out;
+  b.subBiomes.forEach(sub => { out.add(sub); descendantsOf(state, sub).forEach(x => out.add(x)); });
+  return out;
+}
+// An internal decision: a matter of THIS biome, closed and approved (the 11.2 pattern).
+function authorizedByBiome(state, biome, matterId){
+  if(!matterId) return false;
+  const m = state.matters[matterId];
+  if(!m || m.open || m.result !== 'approved') return false;
+  const d = state.domains[m.domain];
+  return !!d && d.biome === biome;
+}
+// 11.6 — an existing house comes to sit inside another. If the upper house is empty there
+// is nobody who could be dragged, so the entering house's decision alone is enough — that
+// is the case of creating a new house purely to group existing ones ("upward").
+function nestBiome(state, childName, parentName, authorizations){
+  if(!state.biomes[childName] || !state.biomes[parentName]) throw new RejectedAction('biome does not exist');
+  if(childName === parentName) throw new RejectedAction('a house cannot nest inside itself');
+  const child = state.biomes[childName];
+  if(child.parent) throw new RejectedAction('already inside another house — leave it first (11.7)');
+  if(descendantsOf(state, childName).has(parentName)) throw new RejectedAction('cycle: the upper house is already inside the lower one');
+  authorizations = authorizations || {};
+  if(!authorizedByBiome(state, childName, authorizations.child)) throw new RejectedAction('missing the internal decision of the house that enters (11.6)');
+  if(effectiveMembers(state, parentName).size && !authorizedByBiome(state, parentName, authorizations.parent))
+    throw new RejectedAction('missing the internal decision of the house that receives (11.6)');
+  advanceClock(state);
+  child.parent = parentName;
+  state.biomes[parentName].subBiomes.push(childName);
+  recordEvent(state, 'biome_nested', { child: childName, parent: parentName,
+    childAuthorization: authorizations.child || '', parentAuthorization: authorizations.parent || '' });
+}
+// 11.7 — leaving is free and unilateral, taking the share of what was built together
+// (same formula as leaving a collaboration). Nobody authorises it: a house that cannot
+// leave is captured, which is what 13.4 refuses for people and 11.3 for collaborations.
+function detachBiome(state, childName){
+  const child = state.biomes[childName];
+  if(!child) throw new RejectedAction('biome does not exist');
+  if(!child.parent) throw new RejectedAction('not inside any house');
+  const parentName = child.parent;
+  const parentAccount = revenueAccountForBiome(parentName);
+  const estate = balanceOf(state, parentAccount);
+  const mine = effectiveMembers(state, childName);
+  const all = effectiveMembers(state, parentName);
+  const total = [...all].reduce((s, p) => s + (state.people[p] ? state.people[p].shares : 0), 0);
+  const mineTotal = [...mine].reduce((s, p) => s + (state.people[p] ? state.people[p].shares : 0), 0);
+  let taken = 0;
+  advanceClock(state);
+  if(estate > 0 && total > 0 && mineTotal > 0){
+    taken = estate * mineTotal / total;
+    [...mine].sort().forEach(p => {
+      if(state.people[p] && state.people[p].shares > 0){
+        const share = taken * state.people[p].shares / mineTotal;
+        touchAccount(state, p);
+        state.accounts[parentAccount] -= share; state.accounts[p] += share;
+        recordInflow(state, p, share, 'sale');
+      }
+    });
+  }
+  const siblings = state.biomes[parentName].subBiomes;
+  siblings.splice(siblings.indexOf(childName), 1);
+  child.parent = '';
+  recordEvent(state, 'biome_detached', { child: childName, parent: parentName, taken });
+  return taken;
+}
+
 function createCollaboration(state, name, invited){
   if(state.collaborations[name]) throw new RejectedAction('collaboration already exists');
   if(invited.length < 2) throw new RejectedAction('a collaboration needs at least two biomes');

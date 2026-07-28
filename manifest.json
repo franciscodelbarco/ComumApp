@@ -2,12 +2,17 @@
   "name": "Comum - bottom up",
   "short_name": "Comum",
   "description": "Delegative democracy engine for the delBarco/Comum v5 constitution.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f3ef",
   "theme_color": "#185fa5",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
