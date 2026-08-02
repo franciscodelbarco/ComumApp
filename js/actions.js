@@ -105,7 +105,7 @@ function withdrawOffer(state, personId, need){
   recordEvent(state, 'offer_withdrawn', { supplier: personId, need: need || 'all', withInterest: !!interest.length });
   if(interest.length) escalateFault(state, personId, 'cut supply with their own matter open (' + interest.join(', ') + ')');
 }
-function work(state, personId, type){ registerWork(state, personId, type); didAct(state, personId); }
+function work(state, personId, type, house){ registerWork(state, personId, type, house); didAct(state, personId); }
 function trade(state, from, to, amount){ executeTrade(state, from, to, amount, true, true); didAct(state, from); didAct(state, to); }
 
 // -- tick(): clock order --

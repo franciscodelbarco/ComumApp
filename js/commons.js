@@ -84,7 +84,12 @@ function serveCommons(state){
     recordInflow(state, offer.supplier, price, 'commons');
     // 26/07: serving the minimum is countable work — gives capacity to whoever supplies the
     // essentials, now that credit reads contribution rather than flow.
-    if('commons_service' in state.config.WORKS) registerWork(state, offer.supplier, 'commons_service');
+    // 5.4 — the work has to know where it was born, and nobody can declare it here: the
+    // engine records it on its own. It lands in the supplier's LEAF house, the same one the
+    // credit median was already read from. KNOWN LIMIT: with a supplier in two unrelated
+    // houses the choice is deterministic but arbitrary — serving the minimum is work for the
+    // global fund (4.5), not for one house.
+    if('commons_service' in state.config.WORKS) registerWork(state, offer.supplier, 'commons_service', biomeOf(state, offer.supplier));
     state.commonsSpendThisMonth += price;
     const p = state.people[personId];
     p.commonsServedNeeds.add(need);

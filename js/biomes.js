@@ -9,20 +9,69 @@
      the small one. Free exit (11.3): any biome leaves whenever it wants, taking its share —
      nobody can be held hostage by a veto. */
 
-function createBiome(state, name, parent){
+function createBiome(state, name, parent, entryCondition){
   if(state.biomes[name]) throw new RejectedAction('biome already exists');
   if(parent && !state.biomes[parent]) throw new RejectedAction('parent biome does not exist');
   advanceClock(state);
-  state.biomes[name] = { name, members: new Set(), subBiomes: [], parent: parent || '', collectiveRevenue: null };
+  // 16.2 — the observable fact that defines who belongs here. Not an opinion about the
+  // person and not an invitation: whoever meets it enters by their own act, and the
+  // declaration goes on the public record (lying is a fault, like any other invented fact).
+  state.biomes[name] = { name, members: new Set(), subBiomes: [], parent: parent || '',
+                         collectiveRevenue: null, entryCondition: entryCondition || '' };
   state.accounts[revenueAccountForBiome(name)] = state.accounts[revenueAccountForBiome(name)] || 0;
   if(parent) state.biomes[parent].subBiomes.push(name);
-  recordEvent(state, 'biome_created', { biome: name, parent: parent || '' });
+  recordEvent(state, 'biome_created', { biome: name, parent: parent || '', entryCondition: entryCondition || '' });
 }
+// 16.4 — the houses a person is a DIRECT member of; there may be several. Sorted, so the
+// engine stays deterministic when something asks "and if there were only one?".
+function directHousesOf(state, personId){
+  return Object.keys(state.biomes).filter(name => state.biomes[name].members.has(personId)).sort();
+}
+/* 5.4 — how many of `p`'s shares were earned in this house, and in the houses it contains.
+   The upward cascade is 4.5 ("where there are groups inside groups, the part each house sets
+   aside joins a single fund"): nesting merges the economies, so work done in the lower house
+   also counts in the upper house's pool. That is NOT the double payment v5.2 closed — that one
+   was between sibling or unrelated houses, which share no economy at all, and where the same
+   share was paid twice without anyone having decided to join them. Nesting takes the internal
+   decision of both houses (11.6); being a sibling takes nothing. */
+function sharesInHouse(state, p, house){
+  let total = p.sharesByHouse[house] || 0;
+  descendantsOf(state, house).forEach(sub => { total += p.sharesByHouse[sub] || 0; });
+  return total;
+}
+/* 16.2 + 16.4 — entering is the PERSON'S OWN act, by meeting the entry condition, and one
+   belongs to as many houses as one likes.
+   Nobody enters by invitation or by vote (16.2: the condition is "an observable fact, never
+   an opinion about the person"; 10.2: "nobody is excluded by a vote"). Nobody adds another
+   person to a house: that would be asserting a fact about them — and it was the hole that
+   let someone pack a house with allies.
+
+   Why several houses are safe (v5.2). Banning them was tried first — one house at a time —
+   because the same work was paid by every economy one belonged to: measured, 10 shares earned
+   150 in one house and 300 in two. But the cause was not belonging to two houses: it was the
+   share-delta being a single number with no origin, which went whole into every pool. Now each
+   share counts in the house it was earned in (5.4, sharesByHouse) and the double payment
+   disappears on its own — as does the other hole, joining a rich house you never worked in:
+   the delta there is zero, so the slice is zero. Banning stopped being necessary, and working
+   on different things with different people stopped forcing a choice. */
 function joinBiome(state, personId, biome){
   const b = state.biomes[biome]; if(!b) throw new RejectedAction('biome does not exist');
   if(b.members.has(personId)) throw new RejectedAction('already a member of this biome');
   advanceClock(state); b.members.add(personId);
-  recordEvent(state, 'joined_biome', { person: personId, biome });
+  recordEvent(state, 'joined_biome', { person: personId, biome, entryCondition: b.entryCondition });
+}
+/* 16.4 — leaving a house is free and needs nobody's authorization (0.2: a person "enters and
+   leaves freely"; core property #5).
+   There is NO settlement here, unlike leaving the commons (13.1) or detaching a house (11.7),
+   and that is deliberate: shares are lifelong and follow the person. The ones earned in this
+   house stay marked with it — leaving does not erase the history, and coming back does not
+   duplicate it. Paying a pro-rata share of the house's pool on the way out would create the
+   opposite incentive: join a house the day before distribution, leave with the slice, repeat. */
+function leaveBiome(state, personId, biome){
+  const b = state.biomes[biome]; if(!b) throw new RejectedAction('biome does not exist');
+  if(!b.members.has(personId)) throw new RejectedAction('not a direct member of this house');
+  advanceClock(state); b.members.delete(personId);
+  recordEvent(state, 'left_biome', { person: personId, biome });
 }
 function effectiveMembers(state, biome){
   const b = state.biomes[biome]; if(!b) return new Set();

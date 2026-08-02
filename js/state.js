@@ -27,6 +27,12 @@ function createState(config){
 function createPerson(id){
   return {
     id, shares: 0, sharesAtLastDistribution: 0, hasContributed: false,
+    // 5.4 (v5.2) — the same contribution history, split by the HOUSE each share was earned
+    // in. `shares` stays the lifetime total (the share-value ruler, the trust threshold and
+    // leaving the commons all read the total); these two say how much of it was born where,
+    // which is what lets a person belong to several houses without the same work being paid
+    // by all of them.
+    sharesByHouse: {}, lastDistSharesByHouse: {},
     workDoneToday: 0, workDay: -1,
     selfCoveredNeeds: new Set(), commonsServedNeeds: new Set(),
     // 8.5-8.7 how this person counts toward amendments: 'full' | 'impeded' | 'out'

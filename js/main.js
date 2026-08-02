@@ -19,7 +19,20 @@ function dispatch(action, id, x){
 
   if(action === 'declareCoverage') return attempt(() => { const p = person(S.me); const on = !(p.selfCoveredNeeds.has(id)); declareCoverage(S.engine, S.me, id, on); pushLog(S, t('ev_declared_need', personName(S.me), needLabel(id), on)); render(); });
   if(action === 'urgency') return attempt(() => { declareUrgency(S.engine, S.me, id); pushLog(S, t('ev_urgency', personName(S.me), needLabel(id))); render(); });
-  if(action === 'doWork') return attempt(() => { work(S.engine, S.me, id); pushLog(S, t('ev_work', personName(S.me), workLabel(id), CONFIG.WORKS[id])); render(); });
+  // 5.4: a obra conta na casa onde foi feita. Com uma casa só, deriva-se; com várias, é
+  // preciso dizer — o motor recusa-se a adivinhar a origem de uma parte.
+  if(action === 'doWork') return attempt(() => {
+    const houses = directHousesOf(S.engine, S.me);
+    let house;
+    if(houses.length > 1){
+      const pick = prompt(t('ask_work_house', houses.map((n, i) => (i + 1) + '. ' + biomeName(n)).join('\n')));
+      const i = parseInt(pick, 10) - 1; if(isNaN(i) || !houses[i]) return;
+      house = houses[i];
+    }
+    work(S.engine, S.me, id, house);
+    pushLog(S, t('ev_work', personName(S.me), workLabel(id), CONFIG.WORKS[id]) + (house ? t('ev_work_house', biomeName(house)) : ''));
+    render();
+  });
   if(action === 'trade') return attempt(() => {
     const others = Object.keys(S.engine.people).filter(p => p !== S.me);
     if(!others.length) return alert(t('alert_no_counterparty'));
@@ -96,29 +109,40 @@ function dispatch(action, id, x){
   if(action === 'registerEnd') return attempt(() => { const reason = prompt(t('ask_reason_observable'), 'no longer meets the entry condition'); if(reason == null) return; registerEndOfMembership(S.engine, S.me, id, reason); pushLog(S, t('ev_registered_end', personName(S.me), personName(id))); render(); });
   if(action === 'registerImpediment') return attempt(() => { const reason = prompt(t('ask_reason'), 'temporarily impeded'); if(reason == null) return; registerImpediment(S.engine, S.me, id, reason); pushLog(S, t('ev_registered_impediment', personName(S.me), personName(id))); render(); });
   if(action === 'selfExclude') return attempt(() => { excludeSelfFromCount(S.engine, S.me, id === '1'); pushLog(S, id === '1' ? t('ev_selfout', personName(S.me)) : t('ev_selfin', personName(S.me))); render(); });
-  if(action === 'joinBiome') return attempt(() => { joinBiome(S.engine, x, id); pushLog(S, t('ev_joined_biome', personName(x), id)); render(); });
+  // 16.2 — entrar e sair são atos de quem entra e sai. Só agem sobre S.me: não há forma, na
+  // app, de meter ou tirar outra pessoa de uma casa.
+  if(action === 'joinBiome') return attempt(() => {
+    const b = S.engine.biomes[id];
+    if(b && b.entryCondition && !confirm(t('ask_confirm_entry_condition', b.entryCondition))) return;
+    joinBiome(S.engine, S.me, id); pushLog(S, t('ev_joined_biome', personName(S.me), id)); render();
+  });
+  if(action === 'leaveBiome') return attempt(() => { leaveBiome(S.engine, S.me, id); pushLog(S, t('ev_left_biome', personName(S.me), id)); render(); });
 
-  if(action === 'group'){ S.draft = { name: '', members: [S.me] }; return go('builder'); }
-  if(action === 'toggleDraftMember'){ const i = S.draft.members.indexOf(id); if(i < 0) S.draft.members.push(id); else S.draft.members.splice(i, 1); return render(); }
+  if(action === 'group'){ S.draft = { name: '', condition: '' }; return go('builder'); }
   if(action === 'newPerson') return attempt(() => {
     const name = prompt(t('ask_person_name')); if(!name) return;
     const personId = uid('p'); S.people[personId] = { name: name.trim(), initials: (name.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase() };
     enter(S.engine, personId, id && S.engine.biomes[id] ? id : undefined);
     pushLog(S, t('ev_new_person', name.trim())); render();
   });
+  // 16.2 — a casa nasce com a sua condição pública, e só entra quem cria. Antes da v5.2 este
+  // ecrã deixava escolher pessoas e metia-as lá dentro: era afirmar um facto sobre elas, e
+  // dava para encher uma casa de aliados antes de uma votação. Os outros entram por ato deles.
   if(action === 'createBiomeFromDraft') return attempt(() => {
     const d = S.draft; if(!d.name) return alert(t('alert_name_biome'));
+    if(!d.condition || !d.condition.trim()) return alert(t('alert_need_entry_condition'));
     const name = d.name;
-    createBiome(S.engine, name, S.current && S.engine.biomes[S.current] ? S.current : '');
-    d.members.forEach(personId => { if(!S.engine.biomes[name].members.has(personId)) joinBiome(S.engine, personId, name); });
-    pushLog(S, t('ev_grouped', personName(S.me), name, d.members.length));
+    createBiome(S.engine, name, S.current && S.engine.biomes[S.current] ? S.current : '', d.condition.trim());
+    joinBiome(S.engine, S.me, name);
+    pushLog(S, t('ev_grouped', personName(S.me), name, d.condition.trim()));
     S.draft = null; go('biome', name);
   });
 
   // --- casas dentro de casas (11.5-11.7) ---
   if(action === 'newSubBiome') return attempt(() => {
     const name = prompt(t('ask_subbiome_name')); if(!name) return;
-    createBiome(S.engine, name.trim(), id);          // 11.5: vazia, livre, sem autorização
+    const condition = prompt(t('ask_entry_condition')); if(condition == null || !condition.trim()) return;
+    createBiome(S.engine, name.trim(), id, condition.trim());   // 11.5: vazia, livre, sem autorização
     pushLog(S, t('ev_subbiome_created', personName(S.me), name.trim(), id));
     go('biome', name.trim());
   });
