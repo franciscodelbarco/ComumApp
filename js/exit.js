@@ -19,14 +19,14 @@ function leaveCommon(state, personId){
   if(!state.people[personId]) throw new RejectedAction('not a member');
   const share = exitShare(state, personId);
   advanceClock(state);
-  if(share > 0){ touchAccount(state, personId); state.accounts[COMMONS_ACCOUNT] -= share; state.accounts[personId] = (state.accounts[personId] || 0) + share;
+  if(share > 0){ state.accounts[COMMONS_ACCOUNT] -= share; state.accounts[personId] = (state.accounts[personId] || 0) + share;
     recordEvent(state, 'exit_share', { person: personId, amount: share }); }
   const net = balanceOf(state, personId);
   if(net >= 0) state.accounts[BRIDGE_ACCOUNT] += net;
   else { state.accounts[UNCOLLECTIBLE_ACCOUNT] += net; state.registeredDebts[personId] = (state.registeredDebts[personId] || 0) - net;
     recordEvent(state, 'debt_registered', { person: personId, amount: -net }); }
   delete state.accounts[personId]; delete state.people[personId];
-  delete state.lastTouch[personId]; delete state.accrued[personId]; delete state.inflows[personId];
+  delete state.inflows[personId];
   Object.values(state.domains).forEach(d => { delete d.declarations[personId]; delete d.domainDelegates[personId]; });
   state.offers = state.offers.filter(o => o.supplier !== personId);
   state.urgencies = state.urgencies.filter(u => u[0] !== personId);

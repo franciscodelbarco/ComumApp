@@ -25,7 +25,7 @@ pt: {
   wallet_pill:'carteira', wallet_title:'câmara de compensação',
   wallet_parts:p=>p.toFixed(1)+' partes',
   wallet_credit:(lim,vp,partes,cap,base)=>'crédito: <strong>-'+lim.toFixed(1)+'</strong> = valor da parte ('+vp.toFixed(2)+') × as tuas partes ('+partes.toFixed(1)+' = '+cap.toFixed(1)+') + base ('+base.toFixed(1)+')',
-  wallet_help:'saldos parados perdem valor (demurrage) para a torneira. Trocar sem histórico exige que o pagador já tenha provado contribuir (6.10).',
+  wallet_help:'a soma de todas as contas é sempre zero: um saldo positivo é dívida de outra pessoa. Trocar sem histórico exige que o pagador já tenha provado contribuir (10.9).',
   btn_trade:'registar troca', btn_exit:'sair (fórmula)',
   minimum_pill:'mínimo', minimum_title:'as tuas 7 necessidades',
   fraction_done:(a,b)=>a+'/'+b,
@@ -65,7 +65,7 @@ pt: {
   btn_selfout:'excluir-me da contagem', btn_selfin:'voltar à contagem',
   members_help:(a,b)=>'Fim de pertença só conta ao fim de '+a+' dias sem a pessoa agir (ou '+b+' em catástrofe) — qualquer ação da própria pessoa desfaz o registo (10.2/10.3/10.6).',
   btn_new_person:'+ criar nova pessoa',
-  // 16.2/16.4 (v5.2) — a condição é pública e entrar é ato de quem entra
+  // 1.2/1.4 (v5.2) — a condição é pública e entrar é ato de quem entra
   entry_condition_title:'condição de entrada',
   entry_condition_none:'(esta casa não declarou condição — 16.2 diz que devia)',
   entry_is_own_act_help:'Entrar é ato de quem entra: declaras que cumpres a condição e a declaração fica no registo. Ninguém te mete aqui, nem tu metes outra pessoa (16.2). Sair é livre, a qualquer momento, sem autorização de ninguém.',
@@ -213,7 +213,7 @@ en: {
   wallet_pill:'wallet', wallet_title:'clearing house',
   wallet_parts:p=>p.toFixed(1)+' shares',
   wallet_credit:(lim,vp,partes,cap,base)=>'credit: <strong>-'+lim.toFixed(1)+'</strong> = share value ('+vp.toFixed(2)+') × your shares ('+partes.toFixed(1)+' = '+cap.toFixed(1)+') + base ('+base.toFixed(1)+')',
-  wallet_help:'idle balances lose value (demurrage) to the tap. Trading with no history requires the payer to have already proven they contribute (6.10).',
+  wallet_help:'all accounts always sum to zero: a positive balance is someone else\'s debt. Trading with no history requires the payer to have already proven they contribute (10.9).',
   btn_trade:'record a trade', btn_exit:'leave (formula)',
   minimum_pill:'minimum', minimum_title:'your 7 needs',
   fraction_done:(a,b)=>a+'/'+b,
@@ -253,7 +253,7 @@ en: {
   btn_selfout:'exclude myself from the count', btn_selfin:'return to the count',
   members_help:(a,b)=>'End of membership only counts after '+a+' days without the person acting (or '+b+' during a catastrophe) — any action by the person themself undoes the record (10.2/10.3/10.6).',
   btn_new_person:'+ create new person',
-  // 16.2/16.4 (v5.2) — the condition is public and entering is the entrant's own act
+  // 1.2/1.4 (v5.2) — the condition is public and entering is the entrant's own act
   entry_condition_title:'entry condition',
   entry_condition_none:'(this house declared no condition — 16.2 says it should)',
   entry_is_own_act_help:'Entering is the entrant\'s own act: you declare that you meet the condition and the declaration goes on the record. Nobody puts you here, and you put nobody else here (16.2). Leaving is free, at any time, with nobody\'s authorisation.',

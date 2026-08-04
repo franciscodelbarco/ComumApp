@@ -48,7 +48,7 @@ function renewNeeds(state){
   recordEvent(state, 'needs_renewed', { tick: state.tick });
 }
 
-// 3.8: the commons never forces anyone to supply — instead, the price it accepts rises while
+// 7.8: the commons never forces anyone to supply — instead, the price it accepts rises while
 // nobody does, until supplying becomes attractive on its own. Resets to 1x once served again.
 function supplyPremiumFor(state, need){
   const since = state.unsuppliedSince[need];
@@ -66,7 +66,7 @@ function serveCommons(state){
     const key = personId + '|' + need;
     if(!offer){
       if(!(need in state.unsuppliedSince)) state.unsuppliedSince[need] = state.tick;
-      // 3.11: the fact of supply failure is what catastrophe derives from — recorded per person/need
+      // 7.13: the fact of supply failure is what catastrophe derives from — recorded per person/need
       if(!(key in state.unservedSince)) state.unservedSince[key] = state.tick;
       recordEvent(state, 'commons_unsupplied', { person: personId, need, premium: supplyPremiumFor(state, need) });
       return;
@@ -79,16 +79,16 @@ function serveCommons(state){
       return;
     }
     delete state.unsuppliedSince[need]; delete state.unservedSince[key];
-    advanceClock(state); touchAccount(state, offer.supplier);
+    advanceClock(state);
     state.accounts[COMMONS_ACCOUNT] -= price; state.accounts[offer.supplier] = (state.accounts[offer.supplier] || 0) + price;
     recordInflow(state, offer.supplier, price, 'commons');
     // 26/07: serving the minimum is countable work — gives capacity to whoever supplies the
     // essentials, now that credit reads contribution rather than flow.
-    // 5.4 — the work has to know where it was born, and nobody can declare it here: the
+    // 9.6 — the work has to know where it was born, and nobody can declare it here: the
     // engine records it on its own. It lands in the supplier's LEAF house, the same one the
     // credit median was already read from. KNOWN LIMIT: with a supplier in two unrelated
     // houses the choice is deterministic but arbitrary — serving the minimum is work for the
-    // global fund (4.5), not for one house.
+    // global fund (8.5), not for one house.
     if('commons_service' in state.config.WORKS) registerWork(state, offer.supplier, 'commons_service', biomeOf(state, offer.supplier));
     state.commonsSpendThisMonth += price;
     const p = state.people[personId];
@@ -102,7 +102,7 @@ function commonsOk(state){
   return !unmetNeeds(state).some(([, need]) => { const o = cheapestOfferFor(state, need); return o && balanceOf(state, COMMONS_ACCOUNT) >= o.price; });
 }
 
-// 5.2/5.3 — composite reserve (per active need: daily cost x 30d x (1 + biggest supplier's
+// 9.2/9.3 — composite reserve (per active need: daily cost x 30d x (1 + biggest supplier's
 // share)) and the reinforced mode that widens it after a real incident.
 function compositeReserve(state){
   let total = 0;
@@ -133,7 +133,7 @@ function closeCommonsMonth(state){
   }
   state.commonsSpendThisMonth = 0;
 }
-// 3.5/4.4: the next target need activates once there is an internal offer AND revenue covers
+// 7.6/8.4: the next target need activates once there is an internal offer AND revenue covers
 // the projected cost of serving everyone currently missing it — a fact of the record, never a promise.
 function phaseInNeeds(state){
   for(const need of state.config.NEEDS_ORDER){

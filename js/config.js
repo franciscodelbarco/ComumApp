@@ -5,38 +5,38 @@ const VERSION = 'comum_app v3.0';
    is by Constitution article number in each comment, not by matching the Python spelling). */
 
 const CONFIG = {
-  // 1.3 — slow door: a late declaration counts if made within this many days of opening
+  // 2.3 — slow door: a late declaration counts if made within this many days of opening
   SLOW_DOOR_DAYS: 14,
-  // 2.4 — nobody accumulates, by vote delegation, more than this share of a domain's weight
+  // 3.4 — nobody accumulates, by vote delegation, more than this share of a domain's weight
   DELEGATION_CAP: 1 / 3,
-  // 2.3 / 6.10 — minimum proven contribution to receive a whole-domain delegation or trade without history
+  // 3.3 / 10.9 — minimum proven contribution to receive a whole-domain delegation or trade without history
   TRUST_THRESHOLD: 2,
-  // 2.8 — nobody pays more than this fraction of what their contribution is worth today
+  // 3.8 — nobody pays more than this fraction of what their contribution is worth today
   APPORTIONMENT_CAP: 0.10,
-  // 8.2 — common-path amendments
+  // 6.2 — common-path amendments
   COMMON_SUPERMAJORITY: 2 / 3, COMMON_AMENDMENT_BASE_DAYS: 30,
-  // 8.3 — core-path amendments (touches the six non-negotiable properties)
+  // 6.3 — core-path amendments (touches the six non-negotiable properties)
   CORE_SUPERMAJORITY: 4 / 5, CORE_AMENDMENT_BASE_DAYS: 90,
-  // 10.3 — silence needed for an end-of-membership record to take effect
+  // 4.3 — silence needed for an end-of-membership record to take effect
   MEMBERSHIP_SILENCE_DAYS: 180, CATASTROPHE_SILENCE_DAYS: 14,
-  // 3.11 — catastrophe: a fraction of a place's people unserved for this many days
+  // 7.13 — catastrophe: a fraction of a place's people unserved for this many days
   CATASTROPHE_FRACTION: 1 / 3, CATASTROPHE_DAYS: 7,
-  // 2.7 — non-objection fast track for small, reversible acts
+  // 3.7 — non-objection fast track for small, reversible acts
   OBJECTION_WINDOW_DAYS: 7, OBJECTION_COST_CAP: 0.05,
-  // 6.6 / 6.7 — credit base, equal for anyone who has ever contributed, capped in aggregate
+  // 10.6 / 10.7 — credit base, equal for anyone who has ever contributed, capped in aggregate
   BASE_FRACTION: 0.10, BASE_POOL_CAP_MIN: 0.10, BASE_POOL_CAP_MAX: 0.20,
-  // 6.9 — demurrage: 8%/year, applied on its own cadence (not every tick)
-  DEMURRAGE_RATE: 8 / 100 / 365, DEMURRAGE_CADENCE_DAYS: 5,
-  // 5.2 / 5.3 — reserve for the minimum + reinforced mode
+  // A perda de valor do dinheiro parado saiu na v6.1 (04/08): com ela foram-se DEMURRAGE_RATE,
+  // DEMURRAGE_CADENCE_DAYS, EXEMPT_CONTRIBUTION e a fronteira que lhes correspondia.
+  // 9.2 / 9.3 — reserve for the minimum + reinforced mode
   RESERVE_BASE_DAYS: 30, RESERVE_ALERT_TRIGGER: 0.80, REINFORCED_MODE_DAYS: 180,
   PERCENTILE_MARGIN: 1.25, PERCENTILE_WINDOW_DAYS: 365,
-  // 4.3 — the tap's safety margin above the minimum's cost (the rate formula itself is fixed, see commons.js:tapRate)
+  // 8.3 — the tap's safety margin above the minimum's cost (the rate formula itself is fixed, see commons.js:tapRate)
   TAP_MARGIN: 0.10, PERIOD_REVENUE: 200,
-  // 3.8 — price the commons accepts rises while a need has no supplier
+  // 7.8 — price the commons accepts rises while a need has no supplier
   SUPPLY_PREMIUM_STEP: 0.50, SUPPLY_PREMIUM_MAX: 5, SUPPLY_PREMIUM_CADENCE_DAYS: 7,
-  // 9.4 — fault ladder: warning -> combined consequence -> suspension of surplus at this grade
+  // 14.3 — fault ladder: warning -> combined consequence -> suspension of surplus at this grade
   SUSPENSION_GRADE: 3,
-  // 7.1 — one-off founding endowment
+  // 11.1 — one-off founding endowment
   GENESIS_ENDOWMENT: 200,
   // App-only: needs renew after this many days (demo UX choice, see main.js notes; the test
   // engine in simulacao/ keeps this off by default so historical measurements stay comparable)
@@ -44,13 +44,13 @@ const CONFIG = {
   // App-only physics: producing costs time, caps how much work one person can log per day
   WORK_PER_DAY_CAP: 200,
 
-  // 3.1 — the seven needs of the minimum, in capacitation order (content AND order are [N])
+  // 7.1 — the seven needs of the minimum, in capacitation order (content AND order are [N])
   NEEDS_ORDER: ['water_food', 'shelter', 'health', 'energy', 'education', 'communication', 'transport'],
 
-  // 5.5 — the table of countable contributions ("the ruler"); structural, core-only to change
+  // 9.4 — the table of countable contributions ("the ruler"); structural, core-only to change
   WORKS: { meal_served: 1, table_repaired: 2, class_taught: 3, concert: 10, commons_service: 1 },
 
-  // 8.3 — parameters that belong to the core (their own thresholds included, so the core can't
+  // 6.3 — parameters that belong to the core (their own thresholds included, so the core can't
   // be captured in two steps by first loosening the common path)
   CORE_PARAMETERS: new Set([
     'NEEDS_ORDER', 'MEMBERSHIP_SILENCE_DAYS', 'CATASTROPHE_FRACTION', 'CATASTROPHE_DAYS',
@@ -63,7 +63,6 @@ const CONFIG = {
   BOUNDARIES: {
     OBJECTION_COST_CAP: [0.01, 0.10], OBJECTION_WINDOW_DAYS: [3, 30],
     WORKS: 'structural',
-    DEMURRAGE_RATE: [0.001 / 365, 0.10 / 365],
     BASE_FRACTION: [0.01, 0.5], BASE_POOL_CAP_MIN: [0.01, 0.5], BASE_POOL_CAP_MAX: [0.01, 0.5],
     TAP_MARGIN: [0.01, 0.5],
     RESERVE_BASE_DAYS: [7, 365], RESERVE_ALERT_TRIGGER: [0.5, 0.99], REINFORCED_MODE_DAYS: [30, 730],

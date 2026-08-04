@@ -16,7 +16,7 @@ function createDomain(state, name, biome, collaboration, permanent){
   state.domains[name] = { name, biome: biome || '', collaboration: collaboration || '', declarations: {}, domainDelegates: {}, active: true, permanent: !!permanent };
   recordEvent(state, 'domain_created', { domain: name, biome: biome || '', collaboration: collaboration || '', permanent: !!permanent });
 }
-// 3.7: each of the seven needs is a permanent domain — exists even before anyone supplies it.
+// 7.5: each of the seven needs is a permanent domain — exists even before anyone supplies it.
 function createNeedDomains(state){
   if(!state.biomes[ROOT_BIOME]) return;
   state.config.NEEDS_ORDER.forEach(need => { if(!state.domains[need]) createDomain(state, need, '', '', true); });
@@ -37,7 +37,7 @@ function declareAffected(state, personId, domainName){
   d.declarations[personId] = [state.clock, state.tick];
   recordEvent(state, 'declared_affected', { person: personId, domain: domainName, clock: state.clock, declaredTick: state.tick });
 }
-// 2.3/2.4: a domain-wide delegation covers all its matters (unless overridden by a direct vote
+// 3.3/3.4: a domain-wide delegation covers all its matters (unless overridden by a direct vote
 // or a per-matter delegation). Cap (revisited 22/07): nobody accumulates, via delegation, more
 // than DELEGATION_CAP of the domain's declared weight — without it a single delegate could
 // determine most decisions (measured in Phase 1: 39% at 70% canvassed). It is a cap, not decay
@@ -76,7 +76,7 @@ function declarationsForMatter(state, matter){
   const d = state.domains[matter.domain];
   return d ? d.declarations : {};
 }
-// 1.3: causal order OR inside the slow-door window measured FROM OPENING — one deadline does
+// 2.3: causal order OR inside the slow-door window measured FROM OPENING — one deadline does
 // both jobs: whoever declares after opening must do so within the first 14 days, AND the matter
 // cannot close before those 14 days pass for them to count.
 function isEligible(state, matter, personId, referenceTick){

@@ -19,7 +19,7 @@ function dispatch(action, id, x){
 
   if(action === 'declareCoverage') return attempt(() => { const p = person(S.me); const on = !(p.selfCoveredNeeds.has(id)); declareCoverage(S.engine, S.me, id, on); pushLog(S, t('ev_declared_need', personName(S.me), needLabel(id), on)); render(); });
   if(action === 'urgency') return attempt(() => { declareUrgency(S.engine, S.me, id); pushLog(S, t('ev_urgency', personName(S.me), needLabel(id))); render(); });
-  // 5.4: a obra conta na casa onde foi feita. Com uma casa só, deriva-se; com várias, é
+  // 9.6: a obra conta na casa onde foi feita. Com uma casa só, deriva-se; com várias, é
   // preciso dizer — o motor recusa-se a adivinhar a origem de uma parte.
   if(action === 'doWork') return attempt(() => {
     const houses = directHousesOf(S.engine, S.me);
@@ -109,7 +109,7 @@ function dispatch(action, id, x){
   if(action === 'registerEnd') return attempt(() => { const reason = prompt(t('ask_reason_observable'), 'no longer meets the entry condition'); if(reason == null) return; registerEndOfMembership(S.engine, S.me, id, reason); pushLog(S, t('ev_registered_end', personName(S.me), personName(id))); render(); });
   if(action === 'registerImpediment') return attempt(() => { const reason = prompt(t('ask_reason'), 'temporarily impeded'); if(reason == null) return; registerImpediment(S.engine, S.me, id, reason); pushLog(S, t('ev_registered_impediment', personName(S.me), personName(id))); render(); });
   if(action === 'selfExclude') return attempt(() => { excludeSelfFromCount(S.engine, S.me, id === '1'); pushLog(S, id === '1' ? t('ev_selfout', personName(S.me)) : t('ev_selfin', personName(S.me))); render(); });
-  // 16.2 — entrar e sair são atos de quem entra e sai. Só agem sobre S.me: não há forma, na
+  // 1.2 — entrar e sair são atos de quem entra e sai. Só agem sobre S.me: não há forma, na
   // app, de meter ou tirar outra pessoa de uma casa.
   if(action === 'joinBiome') return attempt(() => {
     const b = S.engine.biomes[id];
@@ -125,7 +125,7 @@ function dispatch(action, id, x){
     enter(S.engine, personId, id && S.engine.biomes[id] ? id : undefined);
     pushLog(S, t('ev_new_person', name.trim())); render();
   });
-  // 16.2 — a casa nasce com a sua condição pública, e só entra quem cria. Antes da v5.2 este
+  // 1.2 — a casa nasce com a sua condição pública, e só entra quem cria. Antes da v5.2 este
   // ecrã deixava escolher pessoas e metia-as lá dentro: era afirmar um facto sobre elas, e
   // dava para encher uma casa de aliados antes de uma votação. Os outros entram por ato deles.
   if(action === 'createBiomeFromDraft') return attempt(() => {
@@ -138,17 +138,17 @@ function dispatch(action, id, x){
     S.draft = null; go('biome', name);
   });
 
-  // --- casas dentro de casas (11.5-11.7) ---
+  // --- casas dentro de casas (12.5-12.7) ---
   if(action === 'newSubBiome') return attempt(() => {
     const name = prompt(t('ask_subbiome_name')); if(!name) return;
     const condition = prompt(t('ask_entry_condition')); if(condition == null || !condition.trim()) return;
-    createBiome(S.engine, name.trim(), id, condition.trim());   // 11.5: vazia, livre, sem autorização
+    createBiome(S.engine, name.trim(), id, condition.trim());   // 12.5: vazia, livre, sem autorização
     pushLog(S, t('ev_subbiome_created', personName(S.me), name.trim(), id));
     go('biome', name.trim());
   });
   if(action === 'nestExisting') return attempt(() => {
     const parentName = id;
-    // só casas livres: 11.6 proíbe estar dentro de duas, e proíbe o ciclo
+    // só casas livres: 12.6 proíbe estar dentro de duas, e proíbe o ciclo
     const forbidden = descendantsOf(S.engine, parentName);
     const candidates = Object.keys(S.engine.biomes).filter(n =>
       n !== parentName && !S.engine.biomes[n].parent && !forbidden.has(n));
@@ -162,7 +162,7 @@ function dispatch(action, id, x){
     const child = S.engine.biomes[id];
     if(!confirm(t('confirm_detach', id, child.parent))) return;
     const parentName = child.parent;
-    const taken = detachBiome(S.engine, id);          // 11.7: livre, ninguém autoriza
+    const taken = detachBiome(S.engine, id);          // 12.7: livre, ninguém autoriza
     pushLog(S, t('ev_detached', id, parentName, taken));
     render();
   });
@@ -212,7 +212,7 @@ function approveNesting(childName, parentName){
   const sideOf = biomeName_ => effectiveMembers(S.engine, biomeName_).has(S.me) ? biomeName_ : null;
   const side = sideOf(childName) || sideOf(parentName);
   if(!side) return alert(t('alert_rejected', 'não pertences a nenhuma das duas casas'));
-  // decisão interna dessa casa: assunto próprio, votado e aprovado (padrão de 11.2)
+  // decisão interna dessa casa: assunto próprio, votado e aprovado (padrão de 12.2)
   const internalDomain = 'nesting:' + key + ':' + side;
   if(!S.engine.domains[internalDomain]) createDomain(S.engine, internalDomain, side);
   if(!(S.me in S.engine.domains[internalDomain].declarations)) declareAffected(S.engine, S.me, internalDomain);

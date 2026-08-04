@@ -76,7 +76,7 @@ function effectiveVote(matter, personId, domainDelegates){
   return null;
 }
 // SIM > half of the eligible affected at closing time. Silence = no. If the matter belongs to a
-// COLLABORATION, it also needs the majority within EACH participating biome (11.1: double
+// COLLABORATION, it also needs the majority within EACH participating biome (12.1: double
 // majority for everything — the giant cannot swallow the small one).
 function closeMatter(state, matterId){
   const m = requireOpenMatter(state, matterId);

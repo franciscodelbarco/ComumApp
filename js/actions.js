@@ -3,7 +3,7 @@
    Everything validates against the Constitution and logs to the public record; illegal actions
    raise RejectedAction (attempting is allowed). */
 
-// 7.1/7.2: one-off founding endowment via the bridge. The bridge absorbs the counter-value — the
+// 11.1/11.2: one-off founding endowment via the bridge. The bridge absorbs the counter-value — the
 // clearing house still sums to zero.
 function genesis(state, endowment){
   if(state.genesisDone) throw new RejectedAction('genesis has already happened');
@@ -11,7 +11,7 @@ function genesis(state, endowment){
   if(amount <= 0) throw new RejectedAction('endowment must be positive');
   state.accounts[BRIDGE_ACCOUNT] -= amount; state.accounts[COMMONS_ACCOUNT] += amount; state.genesisDone = true;
   recordEvent(state, 'genesis', { endowment: amount });
-  createNeedDomains(state); // 3.7: they exist from day one
+  createNeedDomains(state); // 7.5: they exist from day one
 }
 function enter(state, personId, biome){
   if(state.people[personId] || isCollectiveAccount(personId)) throw new RejectedAction('identity already exists or is reserved');
@@ -19,11 +19,10 @@ function enter(state, personId, biome){
   const destination = biome || ROOT_BIOME;
   if(!state.biomes[destination]) throw new RejectedAction('biome does not exist');
   state.people[personId] = createPerson(personId);
-  // 13.1/S3-Q1: whoever left owing carries the debt — returning is reassuming it
+  // 17.1/S3-Q1: whoever left owing carries the debt — returning is reassuming it
   const debt = state.registeredDebts[personId] || 0; delete state.registeredDebts[personId];
   state.accounts[personId] = -debt;
   if(debt){ state.accounts[UNCOLLECTIBLE_ACCOUNT] += debt; recordEvent(state, 'debt_reassumed', { person: personId, amount: debt }); }
-  state.lastTouch[personId] = state.clock;
   recordEvent(state, 'entered', { person: personId });
   joinBiome(state, personId, destination);
   createNeedDomains(state); // idempotent: exist as soon as there is a house
@@ -34,7 +33,7 @@ function declareCoverage(state, personId, need, covered){
   else { p.selfCoveredNeeds.delete(need); p.commonsServedNeeds.delete(need); }
   recordEvent(state, 'coverage_declared', { person: personId, need, covered });
 }
-// 3.4: ANY of the seven can be urgent, not just health — acute hunger is no less urgent than an
+// 7.7: ANY of the seven can be urgent, not just health — acute hunger is no less urgent than an
 // illness. It still applies even if the item isn't active yet, but it only jumps the queue
 // WITHIN its own level — never ahead of someone else's more essential need.
 function declareUrgency(state, personId, need){
@@ -46,7 +45,7 @@ function declareUrgency(state, personId, need){
   recordEvent(state, 'urgency_declared', { person: personId, need });
 }
 
-// -- counting for amendments (8.5-8.7, 9.7 equivalent): who counts, and for what --
+// -- counting for amendments (6.5-6.7, 4.4 equivalent): who counts, and for what --
 
 function excludeSelfFromCount(state, personId, out){
   if(!state.people[personId]) throw new RejectedAction('person does not exist');
@@ -56,7 +55,7 @@ function excludeSelfFromCount(state, personId, out){
 // Anyone can record that someone else is temporarily impeded (coma, isolation, catastrophe).
 // It does NOT lower the threshold — the impeded person still counts toward it; it only stops the
 // group waiting on them for the deadline. The person rebuts it by reappearing (didAct resets
-// them). A false record is an act that affects others — the gravest fault (9.1).
+// them). A false record is an act that affects others — the gravest fault (5.1).
 function registerImpediment(state, who, target, reason){
   if(!state.people[who] || !state.people[target]) throw new RejectedAction('person does not exist');
   didAct(state, who);
@@ -72,7 +71,7 @@ function registerImpediment(state, who, target, reason){
 // Not a fault to be wrong: the system self-corrects when the person shows up. It IS a fault when
 // whoever records it has, AT THAT MOMENT, a direct interest in the count — an open amendment
 // they proposed or supported. This substitutes the impossible question ("was there bad faith?")
-// with a fact anyone can check, the same way 9.3 already does for damages.
+// with a fact anyone can check, the same way 14.2 already does for damages.
 function registerEndOfMembership(state, who, target, reason){
   if(!state.people[who] || !state.people[target]) throw new RejectedAction('person does not exist');
   if(who === target) throw new RejectedAction('for yourself, that is self-exclusion');
@@ -90,11 +89,11 @@ function offerNeed(state, personId, need, price){
   didAct(state, personId);
   recordEvent(state, 'offer_made', { supplier: personId, need, price });
 }
-// Ceasing to supply (3.8: "nobody is obliged to supply anything"). Withdrawing stays free —
+// Ceasing to supply (7.8: "nobody is obliged to supply anything"). Withdrawing stays free —
 // forcing supply would be forced labour. But withdrawing WHILE a vote of one's own is under way
-// in that place is a fault (26/07, same pattern as 9.10/10.7): measured — cutting supply shrank
+// in that place is a fault (26/07, same pattern as 9.10/4.7): measured — cutting supply shrank
 // the electorate and passed what three in nine wouldn't have approved, at no cost to whoever cut
-// it. Intent is never asked (14.2 closes that question) — a checkable coincidence in the public
+// it. Intent is never asked (16.2 closes that question) — a checkable coincidence in the public
 // record is what catches the manoeuvre.
 function withdrawOffer(state, personId, need){
   const before = state.offers.length;
@@ -109,12 +108,11 @@ function work(state, personId, type, house){ registerWork(state, personId, type,
 function trade(state, from, to, amount){ executeTrade(state, from, to, amount, true, true); didAct(state, from); didAct(state, to); }
 
 // -- tick(): clock order --
-// demurrage (on its cadence) -> fast tracks -> amendments -> (on the distribution cadence: close
+// fast tracks -> amendments -> (on the distribution cadence: close
 // month / revenue in / phase needs in) -> renew needs -> serve the commons -> (on the
 // distribution cadence: surplus + sanctions). The minimum always comes first.
 function tick(state){
   state.tick += 1;
-  if(state.tick % state.config.DEMURRAGE_CADENCE_DAYS === 0) applyDemurrage(state);
   processFastTracks(state);
   processAmendments(state);
   const onCadence = (state.tick % 30) === 0;

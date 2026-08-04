@@ -3,11 +3,11 @@
 
 // A verified fact: "did one of the pre-listed contributions happen?" — the work is countable;
 // how long it took is irrelevant (productivity is rewarded, never judged).
-// `house` (v5.2, 5.4): WHERE the work was done. Since one can belong to several houses, the
+// `house` (v5.2, 9.6): WHERE the work was done. Since one can belong to several houses, the
 // share has to know which one it came from, or it goes back to being paid by all of them.
 // With a single house it is derived — that is the mono-house world, and there is no ambiguity
 // to settle. With several, saying it is required: guessing would be the engine inventing a
-// fact, and a share's origin is exactly the kind of fact 16.2 puts on the record instead of
+// fact, and a share's origin is exactly the kind of fact 1.2 puts on the record instead of
 // presuming.
 function registerWork(state, personId, type, house){
   if(!(type in state.config.WORKS)) throw new RejectedAction('work is not in the table fixed in advance');
@@ -32,7 +32,7 @@ function registerWork(state, personId, type, house){
   recordEvent(state, 'work_done', { person: personId, work: type, shares: state.config.WORKS[type], house: house || '' });
 }
 
-// What this person added since the last distribution — in this house, if there is one (5.4),
+// What this person added since the last distribution — in this house, if there is one (9.6),
 // or in total, in the mono-house world where there is only one pool.
 function periodDelta(state, p, name){
   if(name == null) return p.shares - p.sharesAtLastDistribution;
@@ -56,7 +56,6 @@ function splitPool(state, account, pool, members, name){
     const delta = periodDelta(state, p, name);
     const share = pool * delta / total;
     if(share > 0 && !isSuspended(state, p.id)){
-      touchAccount(state, p.id);
       state.accounts[account] -= share; state.accounts[p.id] = (state.accounts[p.id] || 0) + share;
       recordInflow(state, p.id, share, 'surplus');
     }
@@ -65,10 +64,10 @@ function splitPool(state, account, pool, members, name){
   return true;
 }
 
-// Commons first (I2); keeps the current reserve aside (5.2-5.3); pays pro rata off the
+// Commons first (I2); keeps the current reserve aside (9.2-9.3); pays pro rata off the
 // shares-delta and CONSUMES it. Per-biome economies: each house splits ITS OWN revenue among
 // its own effective members — a person receives from every house they belong to, but only for
-// what they ADDED THERE (5.4). A world with no house running its own economy (pre-multi-biome)
+// what they ADDED THERE (9.6). A world with no house running its own economy (pre-multi-biome)
 // falls back to splitting one shared pool.
 function distributeSurplus(state){
   if(!commonsOk(state)){ recordEvent(state, 'surplus_withheld', { reason: 'commons_unmet' }); return; }

@@ -13,7 +13,7 @@ function createBiome(state, name, parent, entryCondition){
   if(state.biomes[name]) throw new RejectedAction('biome already exists');
   if(parent && !state.biomes[parent]) throw new RejectedAction('parent biome does not exist');
   advanceClock(state);
-  // 16.2 — the observable fact that defines who belongs here. Not an opinion about the
+  // 1.2 — the observable fact that defines who belongs here. Not an opinion about the
   // person and not an invitation: whoever meets it enters by their own act, and the
   // declaration goes on the public record (lying is a fault, like any other invented fact).
   state.biomes[name] = { name, members: new Set(), subBiomes: [], parent: parent || '',
@@ -22,7 +22,7 @@ function createBiome(state, name, parent, entryCondition){
   if(parent) state.biomes[parent].subBiomes.push(name);
   recordEvent(state, 'biome_created', { biome: name, parent: parent || '', entryCondition: entryCondition || '' });
 }
-// 16.4 — the houses a person is a DIRECT member of; there may be several. Sorted, so the
+// 1.4 — the houses a person is a DIRECT member of; there may be several. Sorted, so the
 // engine stays deterministic when something asks "and if there were only one?".
 function directHousesOf(state, personId){
   return Object.keys(state.biomes).filter(name => state.biomes[name].members.has(personId)).sort();
@@ -105,7 +105,7 @@ function descendantsOf(state, biome){
   b.subBiomes.forEach(sub => { out.add(sub); descendantsOf(state, sub).forEach(x => out.add(x)); });
   return out;
 }
-// An internal decision: a matter of THIS biome, closed and approved (the 11.2 pattern).
+// An internal decision: a matter of THIS biome, closed and approved (the 12.2 pattern).
 function authorizedByBiome(state, biome, matterId){
   if(!matterId) return false;
   const m = state.matters[matterId];
@@ -113,7 +113,7 @@ function authorizedByBiome(state, biome, matterId){
   const d = state.domains[m.domain];
   return !!d && d.biome === biome;
 }
-// 11.6 — an existing house comes to sit inside another. If the upper house is empty there
+// 12.6 — an existing house comes to sit inside another. If the upper house is empty there
 // is nobody who could be dragged, so the entering house's decision alone is enough — that
 // is the case of creating a new house purely to group existing ones ("upward").
 function nestBiome(state, childName, parentName, authorizations){
@@ -132,9 +132,9 @@ function nestBiome(state, childName, parentName, authorizations){
   recordEvent(state, 'biome_nested', { child: childName, parent: parentName,
     childAuthorization: authorizations.child || '', parentAuthorization: authorizations.parent || '' });
 }
-// 11.7 — leaving is free and unilateral, taking the share of what was built together
+// 12.7 — leaving is free and unilateral, taking the share of what was built together
 // (same formula as leaving a collaboration). Nobody authorises it: a house that cannot
-// leave is captured, which is what 13.4 refuses for people and 11.3 for collaborations.
+// leave is captured, which is what 17.4 refuses for people and 12.3 for collaborations.
 function detachBiome(state, childName){
   const child = state.biomes[childName];
   if(!child) throw new RejectedAction('biome does not exist');
@@ -153,7 +153,6 @@ function detachBiome(state, childName){
     [...mine].sort().forEach(p => {
       if(state.people[p] && state.people[p].shares > 0){
         const share = taken * state.people[p].shares / mineTotal;
-        touchAccount(state, p);
         state.accounts[parentAccount] -= share; state.accounts[p] += share;
         recordInflow(state, p, share, 'sale');
       }
@@ -189,11 +188,11 @@ function joinCollaboration(state, biome, name, authorizationId){
 function contributeToCollaboration(state, personId, name, amount){
   const c = state.collaborations[name]; if(!c) throw new RejectedAction('collaboration does not exist');
   if(amount <= 0) throw new RejectedAction('amount must be positive');
-  advanceClock(state); touchAccount(state, personId);
+  advanceClock(state);
   state.accounts[personId] -= amount; state.accounts[collabAccountFor(name)] = (state.accounts[collabAccountFor(name)] || 0) + amount;
   recordEvent(state, 'contributed_to_collaboration', { collaboration: name, person: personId, amount });
 }
-// 11.3: leaves whenever it wants, taking its share of the joint commons — pro rata across the
+// 12.3: leaves whenever it wants, taking its share of the joint commons — pro rata across the
 // shares of its own members, distributed to them. The veto loses its power to take hostages.
 function leaveCollaboration(state, biome, name){
   const c = state.collaborations[name];
@@ -211,7 +210,7 @@ function leaveCollaboration(state, biome, name){
     [...mine].sort().forEach(p => {
       if(state.people[p] && state.people[p].shares > 0){
         const share = taken * state.people[p].shares / mineTotal;
-        touchAccount(state, p); state.accounts[account] -= share; state.accounts[p] += share;
+        state.accounts[account] -= share; state.accounts[p] += share;
         recordInflow(state, p, share, 'sale'); // returning one's own estate, not a commons surplus
       }
     });

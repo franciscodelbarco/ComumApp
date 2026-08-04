@@ -75,7 +75,7 @@ function screenBiome(){
   const b = biome(S.current); if(!b){ S.current = null; return screenBiomes(); }
   const tab = S.biomeTab || 'wall';
   let h = '<div class="row" style="margin-bottom:4px"><button class="btn" data-act="go" data-id="biomes">&lsaquo;</button><h2 style="margin:0">' + escapeHtml(biomeName(b)) + '</h2>' + (isInCatastrophe(S.engine, b.name) ? '<span class="pill bad">' + t('catastrophe_pill') + '</span>' : '') + '</div>';
-  // hierarchy, navigable in both directions (11.5-11.7)
+  // hierarchy, navigable in both directions (12.5-12.7)
   if(b.parent) h += '<div class="tags"><span class="chip" data-act="biome" data-id="' + escapeHtml(b.parent) + '">&uarr; ' + t('inside_of', escapeHtml(biomeName(biome(b.parent)))) + '</span></div>';
   if(b.subBiomes.length) h += '<div class="tags">' + b.subBiomes.map(sub => '<span class="chip" data-act="biome" data-id="' + escapeHtml(sub) + '">&darr; ' + escapeHtml(biomeName(biome(sub))) + '</span>').join('') + '</div>';
   h += '<div class="seg" style="margin-bottom:6px">' + biomeTabs().map(x => '<button class="btn' + (tab === x[0] ? ' pri' : '') + '" data-act="biomeTab" data-id="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
@@ -99,7 +99,7 @@ function screenMembers(b){
     h += '</div>';
   });
   h += '<p class="tiny" style="margin-top:8px">' + t('members_help', CONFIG.MEMBERSHIP_SILENCE_DAYS, CONFIG.CATASTROPHE_SILENCE_DAYS) + '</p>';
-  // 16.2/16.4 — a condição é pública, e entrar ou sair é ato de quem entra e sai. Até à v5.2
+  // 1.2/1.4 — a condição é pública, e entrar ou sair é ato de quem entra e sai. Até à v5.2
   // havia aqui um <select> que metia QUALQUER pessoa nesta casa: era afirmar um facto sobre
   // ela, e dava para encher a casa de aliados. Só se age sobre si próprio.
   h += '<div class="card" style="margin-top:12px"><span class="pill pur">' + t('entry_condition_title') + '</span>';
@@ -112,7 +112,7 @@ function screenMembers(b){
        '</div></div>';
   h += '<button class="btn full" data-act="newPerson" style="margin-top:6px">' + t('btn_new_person') + '</button>';
 
-  // --- casas dentro de casas (11.5-11.7) ---
+  // --- casas dentro de casas (12.5-12.7) ---
   h += '<div class="card" style="margin-top:12px"><span class="pill pur">' + t('subbiomes_title') + '</span>';
   h += '<div class="tiny" style="margin-top:4px">' + t('nesting_help') + '</div>';
   if(b.subBiomes.length) h += '<div class="tags" style="margin-top:6px">' + b.subBiomes.map(sub => '<span class="chip" data-act="biome" data-id="' + escapeHtml(sub) + '">' + escapeHtml(biomeName(biome(sub))) + ' &darr;</span>').join('') + '</div>';
@@ -255,7 +255,7 @@ function screenBuilder(){
   const d = S.draft; if(!d) return screenMe();
   let h = '<div class="row" style="margin-bottom:4px"><button class="btn" data-act="go" data-id="me">&lsaquo;</button><h2 style="margin:0">' + t('builder_title') + '</h2></div>';
   h += '<input class="tin" placeholder="' + t('builder_name_ph') + '" value="' + escapeHtml(d.name) + '" oninput="S.draft.name=this.value">';
-  // 16.2 — a casa declara a condição, e é contra ela que cada um entra por ato próprio. Este
+  // 1.2 — a casa declara a condição, e é contra ela que cada um entra por ato próprio. Este
   // ecrã escolhia pessoas e metia-as lá dentro até à v5.2; agora não escolhe ninguém.
   h += '<p class="k" style="margin-top:10px">' + t('entry_condition_title') + '</p>';
   h += '<input class="tin" placeholder="' + t('builder_condition_ph') + '" value="' + escapeHtml(d.condition || '') + '" oninput="S.draft.condition=this.value">';

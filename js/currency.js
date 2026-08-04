@@ -4,20 +4,13 @@
 
 function advanceClock(state){ state.clock += 1; }
 
-function touchAccount(state, accountId){
-  if(isCollectiveAccount(accountId)) return;
-  const last = state.lastTouch[accountId] == null ? state.clock : state.lastTouch[accountId];
-  const dt = state.clock - last;
-  if(dt > 0){
-    const balance = state.accounts[accountId] || 0;
-    if(balance > 0) state.accrued[accountId] = (state.accrued[accountId] || 0) + balance * dt;
-  }
-  state.lastTouch[accountId] = state.clock;
-}
+// A perda de valor do dinheiro parado saiu na v6.1 (04/08), e com ela o integral saldo×tempo
+// e a cobrança. O relógio de EVENTOS acima fica: nunca foi dela — serve a ordem causal dos
+// assuntos. Porquê a revogação: o Histórico da Justificação.
 
 function totalShares(state){ return Object.values(state.people).reduce((s, p) => s + p.shares, 0); }
 
-// 6.5: what a share is worth, read from what the commons has already paid per share.
+// 10.5: what a share is worth, read from what the commons has already paid per share.
 // Immediate denominator (27/07 fix, EXPLOIT-005): divides by shares that exist NOW, not the
 // ones already paid out — that slack used to let a flood of cheap work catch the old, higher rate.
 function shareValue(state){
@@ -25,7 +18,7 @@ function shareValue(state){
   if(total <= 0 || state.surplusDistributed <= 0) return 1;
   return state.surplusDistributed / total;
 }
-// 6.4/6.5: the system's only measure of capacity — no floor (reverted 27/07: a floor measured
+// 10.4/10.5: the system's only measure of capacity — no floor (reverted 27/07: a floor measured
 // against the group's total shares, which grows both from real accumulation and from new
 // people joining — rewarded seniority 15x/6x/2x depending on how the group grew; see Justificacao_v5.md).
 function capacity(state, personId){ return shareValue(state) * state.people[personId].shares; }
@@ -37,7 +30,7 @@ function rollingInflow(state, accountId){
   return list.reduce((s, [, v]) => s + v, 0);
 }
 
-// 6.6/6.7: base equal for anyone eligible, 10% of the MEDIAN capacity, aggregate cap 10-20%.
+// 10.6/10.7: base equal for anyone eligible, 10% of the MEDIAN capacity, aggregate cap 10-20%.
 function entryBase(state, personId){
   const members = Object.values(state.people);
   if(!members.length) return 0;
@@ -57,7 +50,7 @@ function entryBase(state, personId){
   return base;
 }
 
-// 6.4: debt limit = what one already contributed, converted, plus the base. RATCHET (6.8):
+// 10.4: debt limit = what one already contributed, converted, plus the base. RATCHET (10.8):
 // debt above this is not a fault, it just closes the door to new credit — never forced-corrected.
 function creditLimit(state, personId){ return capacity(state, personId) + entryBase(state, personId); }
 
@@ -67,36 +60,15 @@ function executeTrade(state, from, to, amount, consentFrom, consentTo){
   if(from === to) throw new RejectedAction('trading with yourself moves no value');
   if(!(from in state.accounts) || !(to in state.accounts)) throw new RejectedAction('account does not exist');
   if(isCollectiveAccount(from) || isCollectiveAccount(to)) throw new RejectedAction('collective/external accounts do not enter free trades');
-  // 6.10: no history (shares below the table's cheapest entry) needs the payer to have already
-  // proven they contribute — same proof required in 2.3 for a whole-domain delegation.
+  // 10.9: no history (shares below the table's cheapest entry) needs the payer to have already
+  // proven they contribute — same proof required in 3.3 for a whole-domain delegation.
   const cheapest = Math.min(...Object.values(state.config.WORKS));
   if(state.people[to] && state.people[to].shares < cheapest && state.people[from].shares < state.config.TRUST_THRESHOLD)
-    throw new RejectedAction('receiving with no history requires the payer to already have proven contribution (6.10)');
+    throw new RejectedAction('receiving with no history requires the payer to already have proven contribution (10.9)');
   if(balanceOf(state, from) - amount < -creditLimit(state, from)) throw new RejectedAction('exceeds the read debt limit (ratchet: no slack, no new credit)');
-  advanceClock(state); touchAccount(state, from); touchAccount(state, to);
+  advanceClock(state);
   state.accounts[from] -= amount; state.accounts[to] += amount;
   recordInflow(state, to, amount, 'sale');
   recordEvent(state, 'trade', { from, to, amount });
 }
 
-// 6.9: measured over the whole time actually held, never a snapshot — otherwise parking it in
-// an accomplice's debt at the right moment would dodge it.
-function applyDemurrage(state){
-  advanceClock(state);
-  const window = state.clock - state.lastDemurrageClock;
-  if(window <= 0) return;
-  const rate = state.config.DEMURRAGE_RATE;
-  Object.keys(state.accounts).forEach(accountId => {
-    if(isCollectiveAccount(accountId)) return;
-    touchAccount(state, accountId);
-    const accrued = state.accrued[accountId] || 0;
-    if(accrued > 0){
-      const amount = accrued * rate;
-      state.accounts[accountId] -= amount;
-      state.accounts[COMMONS_ACCOUNT] += amount;
-      recordEvent(state, 'demurrage', { account: accountId, amount });
-    }
-    state.accrued[accountId] = 0;
-  });
-  state.lastDemurrageClock = state.clock;
-}

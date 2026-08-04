@@ -35,9 +35,9 @@ function biomesInCatastrophe(state){
 }
 function isInCatastrophe(state, biome){ return !!biome && biomesInCatastrophe(state).has(biome); }
 
-// Outside a catastrophe, the long deadline of 10.3 applies; inside one, the short deadline —
+// Outside a catastrophe, the long deadline of 4.3 applies; inside one, the short deadline —
 // the group stops waiting on someone who can no longer respond. Either way, the person undoes
-// the record by reappearing (9.9/10.6).
+// the record by reappearing (9.9/4.6).
 function registrationDeadline(state, biome){
   return isInCatastrophe(state, biome) ? state.config.CATASTROPHE_SILENCE_DAYS : state.config.MEMBERSHIP_SILENCE_DAYS;
 }

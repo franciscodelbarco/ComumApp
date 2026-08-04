@@ -10,7 +10,6 @@ function createState(config){
     accounts: {[COMMONS_ACCOUNT]:0, [BRIDGE_ACCOUNT]:0, [UNCOLLECTIBLE_ACCOUNT]:0},
     offers: [],                        // {supplier, need, price}
     log: [],                           // structured event log (public, auditable)
-    lastTouch: {}, accrued: {}, lastDemurrageClock: 0,
     inflows: {},                       // account -> [(tick,amount,kind)]
     surplusDistributed: 0, sharesPaid: 0,
     activeNeeds: ['water_food', 'shelter'],
@@ -27,7 +26,7 @@ function createState(config){
 function createPerson(id){
   return {
     id, shares: 0, sharesAtLastDistribution: 0, hasContributed: false,
-    // 5.4 (v5.2) — the same contribution history, split by the HOUSE each share was earned
+    // 9.6 (v5.2) — the same contribution history, split by the HOUSE each share was earned
     // in. `shares` stays the lifetime total (the share-value ruler, the trust threshold and
     // leaving the commons all read the total); these two say how much of it was born where,
     // which is what lets a person belong to several houses without the same work being paid
@@ -35,7 +34,7 @@ function createPerson(id){
     sharesByHouse: {}, lastDistSharesByHouse: {},
     workDoneToday: 0, workDay: -1,
     selfCoveredNeeds: new Set(), commonsServedNeeds: new Set(),
-    // 8.5-8.7 how this person counts toward amendments: 'full' | 'impeded' | 'out'
+    // 6.5-6.7 how this person counts toward amendments: 'full' | 'impeded' | 'out'
     // 'full' counts for both the threshold and the deadline; 'impeded' counts for the
     // threshold but not the deadline (nobody waits on someone who can't respond, but
     // marking them impeded never lowers the bar); 'out' doesn't count at all (self-exclusion).
@@ -52,7 +51,7 @@ function recordInflow(state, accountId, amount, kind){
   if(state.people[accountId]) (state.inflows[accountId] = state.inflows[accountId] || []).push([state.tick, amount, kind]);
 }
 
-// Reappearance is the rebuttal: any action by the person resets them into the count (10.6/9.9 pattern).
+// Reappearance is the rebuttal: any action by the person resets them into the count (4.6/9.9 pattern).
 function didAct(state, personId){
   const p = state.people[personId]; if(!p) return;
   p.lastActedAt = state.tick;
@@ -87,7 +86,7 @@ function largestSupplierShare(state, need){
   return Math.max(...Object.values(count)) / suppliers.length;
 }
 
-// 3.4: urgent items first, then every active need still unmet, ordered by 3.1's priority
+// 7.7: urgent items first, then every active need still unmet, ordered by 7.1's priority
 // (with urgent declarations breaking ties within the same level — never jumping ahead of a
 // more essential need belonging to someone else).
 function unmetNeeds(state){
@@ -102,10 +101,20 @@ function unmetNeeds(state){
     });
   });
   const order = state.config.NEEDS_ORDER;
+  // 03/08 (7.7): within a level, after urgency, whoever has waited longest is served first.
+  // The tie-break used to fall through to people insertion order — arbitrary, and permanent
+  // once a served need stays served. Mirrors motor/estado.py:chao_em_falta; `unservedSince`
+  // was already recorded here and simply never used for ordering.
+  const waited = pair => {
+    const since = state.unservedSince[pair[0] + '|' + pair[1]];
+    return since === undefined ? state.tick : since;
+  };
   return pending.slice().sort((a, b) => {
     const na = order.indexOf(a[1]) < 0 ? order.length : order.indexOf(a[1]);
     const nb = order.indexOf(b[1]) < 0 ? order.length : order.indexOf(b[1]);
     if(na !== nb) return na - nb;
-    return (urgentSet.has(a.join('|')) ? 0 : 1) - (urgentSet.has(b.join('|')) ? 0 : 1);
+    const ua = urgentSet.has(a.join('|')) ? 0 : 1, ub = urgentSet.has(b.join('|')) ? 0 : 1;
+    if(ua !== ub) return ua - ub;
+    return waited(a) - waited(b);
   });
 }

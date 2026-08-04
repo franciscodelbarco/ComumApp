@@ -34,7 +34,7 @@ function apportionCost(state, domainName, amount){
   let collected = 0;
   declared.forEach(personId => {
     const q = share[personId];
-    if(q > 0){ touchAccount(state, personId); state.accounts[personId] -= q; state.accounts[COMMONS_ACCOUNT] += q; collected += q;
+    if(q > 0){ state.accounts[personId] -= q; state.accounts[COMMONS_ACCOUNT] += q; collected += q;
       recordEvent(state, 'apportionment_share', { domain: domainName, person: personId, amount: q }); }
   });
   recordEvent(state, 'apportionment', { domain: domainName, expense: amount, collected, uncollected: amount - collected });
