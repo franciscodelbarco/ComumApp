@@ -1,7 +1,7 @@
 {
   "name": "Comum - bottom up",
   "short_name": "Comum",
-  "description": "Delegative democracy engine for the delBarco/Comum v5 constitution.",
+  "description": "Delegative democracy engine for the delBarco/Comum v6.1 constitution.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
