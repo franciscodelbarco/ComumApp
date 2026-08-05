@@ -1,12 +1,12 @@
 'use strict';
-/* biomes.js — nested groups and collaborations (art. 11). Mirrors simulacao/motor/biomas.py.
+/* biomes.js — nested groups and collaborations (art. 12). Mirrors simulacao/motor/biomas.py.
    - A biome can nest other biomes without limit; a sub-biome's members are the parent's too.
    - "The house belongs to the house": a domain belongs to one biome; outsiders don't decide it.
    - A collaboration is a matter shared by two or more biomes. Joining is each biome's OWN
      internal decision (needs its own approved matter) — no biome is dragged in by another's deal.
-   - Double majority for everything (11.1): a joint decision needs the majority of all affected
+   - Double majority for everything (12.1): a joint decision needs the majority of all affected
      AND the majority within EACH participating biome — this is what stops the giant swallowing
-     the small one. Free exit (11.3): any biome leaves whenever it wants, taking its share —
+     the small one. Free exit (12.3): any biome leaves whenever it wants, taking its share —
      nobody can be held hostage by a veto. */
 
 function createBiome(state, name, parent, entryCondition){
@@ -27,22 +27,22 @@ function createBiome(state, name, parent, entryCondition){
 function directHousesOf(state, personId){
   return Object.keys(state.biomes).filter(name => state.biomes[name].members.has(personId)).sort();
 }
-/* 5.4 — how many of `p`'s shares were earned in this house, and in the houses it contains.
-   The upward cascade is 4.5 ("where there are groups inside groups, the part each house sets
+/* 9.6 — how many of `p`'s shares were earned in this house, and in the houses it contains.
+   The upward cascade is 8.5 ("where there are groups inside groups, the part each house sets
    aside joins a single fund"): nesting merges the economies, so work done in the lower house
    also counts in the upper house's pool. That is NOT the double payment v5.2 closed — that one
    was between sibling or unrelated houses, which share no economy at all, and where the same
    share was paid twice without anyone having decided to join them. Nesting takes the internal
-   decision of both houses (11.6); being a sibling takes nothing. */
+   decision of both houses (12.6); being a sibling takes nothing. */
 function sharesInHouse(state, p, house){
   let total = p.sharesByHouse[house] || 0;
   descendantsOf(state, house).forEach(sub => { total += p.sharesByHouse[sub] || 0; });
   return total;
 }
-/* 16.2 + 16.4 — entering is the PERSON'S OWN act, by meeting the entry condition, and one
+/* 1.2 + 1.4 — entering is the PERSON'S OWN act, by meeting the entry condition, and one
    belongs to as many houses as one likes.
-   Nobody enters by invitation or by vote (16.2: the condition is "an observable fact, never
-   an opinion about the person"; 10.2: "nobody is excluded by a vote"). Nobody adds another
+   Nobody enters by invitation or by vote (1.2: the condition is "an observable fact, never
+   an opinion about the person"; 4.2: "nobody is excluded by a vote"). Nobody adds another
    person to a house: that would be asserting a fact about them — and it was the hole that
    let someone pack a house with allies.
 
@@ -50,7 +50,7 @@ function sharesInHouse(state, p, house){
    because the same work was paid by every economy one belonged to: measured, 10 shares earned
    150 in one house and 300 in two. But the cause was not belonging to two houses: it was the
    share-delta being a single number with no origin, which went whole into every pool. Now each
-   share counts in the house it was earned in (5.4, sharesByHouse) and the double payment
+   share counts in the house it was earned in (9.6, sharesByHouse) and the double payment
    disappears on its own — as does the other hole, joining a rich house you never worked in:
    the delta there is zero, so the slice is zero. Banning stopped being necessary, and working
    on different things with different people stopped forcing a choice. */
@@ -60,9 +60,9 @@ function joinBiome(state, personId, biome){
   advanceClock(state); b.members.add(personId);
   recordEvent(state, 'joined_biome', { person: personId, biome, entryCondition: b.entryCondition });
 }
-/* 16.4 — leaving a house is free and needs nobody's authorization (0.2: a person "enters and
+/* 1.4 — leaving a house is free and needs nobody's authorization (0.2: a person "enters and
    leaves freely"; core property #5).
-   There is NO settlement here, unlike leaving the commons (13.1) or detaching a house (11.7),
+   There is NO settlement here, unlike leaving the commons (17.1) or detaching a house (12.7),
    and that is deliberate: shares are lifelong and follow the person. The ones earned in this
    house stay marked with it — leaving does not erase the history, and coming back does not
    duplicate it. Paying a pro-rata share of the house's pool on the way out would create the
@@ -90,13 +90,13 @@ function biomeOf(state, personId){
 }
 function removeFromBiomes(state, personId){ Object.values(state.biomes).forEach(b => b.members.delete(personId)); }
 
-/* --- nesting (art. 11.5-11.7, new in v5.1) ---
-   The text assumed houses inside houses (0.2, 1.6, 4.5) without ever saying how one gets
+/* --- nesting (art. 12.5-12.7, new in v5.1) ---
+   The text assumed houses inside houses (0.2, 2.6, 8.5) without ever saying how one gets
    in or out — and both engines could only nest at birth. Nesting isn't tidying: the lower
-   house's people start counting in the upper house's electorate (1.6) and the economies
-   merge (4.5). It is STRONGER than a collaboration, so it can't be cheaper: 11.6 requires
-   the internal decision of BOTH houses, the same way 11.2 does for the weaker relation.
-   Leaving is free (11.7), otherwise nesting would be a roach motel. */
+   house's people start counting in the upper house's electorate (2.6) and the economies
+   merge (8.5). It is STRONGER than a collaboration, so it can't be cheaper: 12.6 requires
+   the internal decision of BOTH houses, the same way 12.2 does for the weaker relation.
+   Leaving is free (12.7), otherwise nesting would be a roach motel. */
 
 function descendantsOf(state, biome){
   const out = new Set();
@@ -120,12 +120,12 @@ function nestBiome(state, childName, parentName, authorizations){
   if(!state.biomes[childName] || !state.biomes[parentName]) throw new RejectedAction('biome does not exist');
   if(childName === parentName) throw new RejectedAction('a house cannot nest inside itself');
   const child = state.biomes[childName];
-  if(child.parent) throw new RejectedAction('already inside another house — leave it first (11.7)');
+  if(child.parent) throw new RejectedAction('already inside another house — leave it first (12.7)');
   if(descendantsOf(state, childName).has(parentName)) throw new RejectedAction('cycle: the upper house is already inside the lower one');
   authorizations = authorizations || {};
-  if(!authorizedByBiome(state, childName, authorizations.child)) throw new RejectedAction('missing the internal decision of the house that enters (11.6)');
+  if(!authorizedByBiome(state, childName, authorizations.child)) throw new RejectedAction('missing the internal decision of the house that enters (12.6)');
   if(effectiveMembers(state, parentName).size && !authorizedByBiome(state, parentName, authorizations.parent))
-    throw new RejectedAction('missing the internal decision of the house that receives (11.6)');
+    throw new RejectedAction('missing the internal decision of the house that receives (12.6)');
   advanceClock(state);
   child.parent = parentName;
   state.biomes[parentName].subBiomes.push(childName);

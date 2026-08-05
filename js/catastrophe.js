@@ -1,5 +1,5 @@
 'use strict';
-/* catastrophe.js — catastrophe as a derived fact (art. 3.11, 2.6). Mirrors motor/catastrofe.py.
+/* catastrophe.js — catastrophe as a derived fact (art. 7.13, 3.6). Mirrors motor/catastrofe.py.
    Nobody declares it and nobody lifts it — it reads straight off the supply-failure record. */
 
 function peopleInFailure(state, members){
@@ -37,7 +37,7 @@ function isInCatastrophe(state, biome){ return !!biome && biomesInCatastrophe(st
 
 // Outside a catastrophe, the long deadline of 4.3 applies; inside one, the short deadline —
 // the group stops waiting on someone who can no longer respond. Either way, the person undoes
-// the record by reappearing (9.9/4.6).
+// the record by reappearing (4.6).
 function registrationDeadline(state, biome){
   return isInCatastrophe(state, biome) ? state.config.CATASTROPHE_SILENCE_DAYS : state.config.MEMBERSHIP_SILENCE_DAYS;
 }

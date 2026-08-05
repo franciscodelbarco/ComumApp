@@ -34,7 +34,7 @@ function createPerson(id){
     sharesByHouse: {}, lastDistSharesByHouse: {},
     workDoneToday: 0, workDay: -1,
     selfCoveredNeeds: new Set(), commonsServedNeeds: new Set(),
-    // 6.5-6.7 how this person counts toward amendments: 'full' | 'impeded' | 'out'
+    // 4.1/4.4/4.5 — how this person counts toward amendments: 'full' | 'impeded' | 'out'
     // 'full' counts for both the threshold and the deadline; 'impeded' counts for the
     // threshold but not the deadline (nobody waits on someone who can't respond, but
     // marking them impeded never lowers the bar); 'out' doesn't count at all (self-exclusion).
@@ -51,7 +51,7 @@ function recordInflow(state, accountId, amount, kind){
   if(state.people[accountId]) (state.inflows[accountId] = state.inflows[accountId] || []).push([state.tick, amount, kind]);
 }
 
-// Reappearance is the rebuttal: any action by the person resets them into the count (4.6/9.9 pattern).
+// Reappearance is the rebuttal: any action by the person resets them into the count (4.6 pattern).
 function didAct(state, personId){
   const p = state.people[personId]; if(!p) return;
   p.lastActedAt = state.tick;

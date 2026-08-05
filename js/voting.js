@@ -1,12 +1,12 @@
 'use strict';
-/* voting.js — matters, voting, delegation, non-objection (art. 2). Mirrors motor/votacao.py.
-   - Direct vote; delegation BY MATTER and BY DOMAIN (2.2/2.3), both revocable immediately, no
+/* voting.js — matters, voting, delegation, non-objection (art. 3). Mirrors motor/votacao.py.
+   - Direct vote; delegation BY MATTER and BY DOMAIN (3.2/3.3), both revocable immediately, no
      chains, no decay. Precedence: direct vote > matter delegation > domain delegation > silence.
    - SILENCE PROTECTS: only passes with YES > half of the eligible affected.
    - FAST TRACK by non-objection: only for small (cost <= 5% of revenue) and reversible acts
      (a declared reverse action); one objection from a declared person converts it to a normal
      vote; no objection within the window -> approved.
-   - An approved matter with a cost gets apportioned across the declared (2.8, apportionment.js). */
+   - An approved matter with a cost gets apportioned across the declared (3.8, apportionment.js). */
 
 function openMatter(state, domain, matterId, proposer, cost, forFuture){
   const d = state.domains[domain];

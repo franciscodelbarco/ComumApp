@@ -200,7 +200,7 @@ function dispatch(action, id, x){
   });
 }
 
-/* 11.6 — aninhar exige a decisão interna das DUAS casas. Cada pessoa só pode aprovar pela
+/* 12.6 — aninhar exige a decisão interna das DUAS casas. Cada pessoa só pode aprovar pela
    casa a que pertence, por isso o pedido fica pendente até os dois lados terem votado: se o
    utilizador não pertencer aos dois, muda de pessoa nos controlos de teste e aprova o outro
    lado. A casa de cima vazia dispensa a sua parte (não há quem seja arrastado). O que decide

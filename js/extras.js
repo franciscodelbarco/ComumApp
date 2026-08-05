@@ -1,5 +1,5 @@
 'use strict';
-/* extras.js — surplus distribution (art. 5.4-5.7, 9.4-9.5 hook). Mirrors motor/extras.py. */
+/* extras.js — surplus distribution (art. 9.4-9.7). Mirrors motor/extras.py. */
 
 // A verified fact: "did one of the pre-listed contributions happen?" — the work is countable;
 // how long it took is irrelevant (productivity is rewarded, never judged).
@@ -14,7 +14,7 @@ function registerWork(state, personId, type, house){
   const p = state.people[personId];
   const mine = directHousesOf(state, personId);
   if(house == null){
-    if(mine.length > 1) throw new RejectedAction('belongs to several houses — say which one the work was done in (5.4)');
+    if(mine.length > 1) throw new RejectedAction('belongs to several houses — say which one the work was done in (9.6)');
     house = mine.length ? mine[0] : null;
   } else if(mine.indexOf(house) < 0) throw new RejectedAction('not a direct member of that house');
   // App-only physics (27/07): producing costs time. Not a constitutional rule — it's the physics

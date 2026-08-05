@@ -1,5 +1,5 @@
 'use strict';
-/* domains.js — affectation by domain (art. 1, 2.3-2.4). Mirrors simulacao/motor/dominios.py.
+/* domains.js — affectation by domain (art. 2.3-2.4). Mirrors simulacao/motor/dominios.py.
    - Self-declaration on the clock, no gatekeepers.
    - CAUSAL ORDER: a declaration counts for matters opened AFTER it.
    - SLOW DOOR: a declaration made after a matter opens counts for it after 14 days (a genuine

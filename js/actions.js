@@ -45,7 +45,7 @@ function declareUrgency(state, personId, need){
   recordEvent(state, 'urgency_declared', { person: personId, need });
 }
 
-// -- counting for amendments (6.5-6.7, 4.4 equivalent): who counts, and for what --
+// -- counting for amendments (art. 4.º): who counts, and for what --
 
 function excludeSelfFromCount(state, personId, out){
   if(!state.people[personId]) throw new RejectedAction('person does not exist');
@@ -55,7 +55,7 @@ function excludeSelfFromCount(state, personId, out){
 // Anyone can record that someone else is temporarily impeded (coma, isolation, catastrophe).
 // It does NOT lower the threshold — the impeded person still counts toward it; it only stops the
 // group waiting on them for the deadline. The person rebuts it by reappearing (didAct resets
-// them). A false record is an act that affects others — the gravest fault (5.1).
+// them). A false record is an act that affects others — the gravest fault (5.2).
 function registerImpediment(state, who, target, reason){
   if(!state.people[who] || !state.people[target]) throw new RejectedAction('person does not exist');
   didAct(state, who);
@@ -91,9 +91,9 @@ function offerNeed(state, personId, need, price){
 }
 // Ceasing to supply (7.8: "nobody is obliged to supply anything"). Withdrawing stays free —
 // forcing supply would be forced labour. But withdrawing WHILE a vote of one's own is under way
-// in that place is a fault (26/07, same pattern as 9.10/4.7): measured — cutting supply shrank
+// in that place is a fault (26/07, same pattern as 7.11/4.7): measured — cutting supply shrank
 // the electorate and passed what three in nine wouldn't have approved, at no cost to whoever cut
-// it. Intent is never asked (16.2 closes that question) — a checkable coincidence in the public
+// it. Intent is never asked (15.1 closes that question) — a checkable coincidence in the public
 // record is what catches the manoeuvre.
 function withdrawOffer(state, personId, need){
   const before = state.offers.length;

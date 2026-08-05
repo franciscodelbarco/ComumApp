@@ -156,7 +156,7 @@ function screenDomains(b){
 function screenConstitution(b){
   const cat = isInCatastrophe(S.engine, b.name);
   let h = '';
-  if(cat) h += '<div class="card" style="background:var(--bad-bg);border-color:#f0b8ba"><span class="pill bad">' + t('catastrophe_pill') + '</span> <span class="tiny">1/3 &ge; ' + CONFIG.CATASTROPHE_DAYS + 'd. 2.6.</span></div>';
+  if(cat) h += '<div class="card" style="background:var(--bad-bg);border-color:#f0b8ba"><span class="pill bad">' + t('catastrophe_pill') + '</span> <span class="tiny">1/3 &ge; ' + CONFIG.CATASTROPHE_DAYS + 'd. 7.13.</span></div>';
   const reserve = currentReserve(S.engine), reinforced = S.engine.tick < S.engine.reinforcedUntil;
   h += '<div class="card"><div class="between"><span><span class="pill ' + (reinforced ? 'bad' : 'info') + '">' + t('reserve_pill') + '</span> ' + t('reserve_title') + '</span><strong>' + reserve.toFixed(1) + '</strong></div>';
   h += '<div class="tiny" style="margin-top:4px">' + t('reserve_spent', S.engine.commonsSpendThisMonth, Math.round(CONFIG.RESERVE_ALERT_TRIGGER * 100)) + (reinforced ? t('reinforced_until', S.engine.reinforcedUntil) : '') + '</div>';

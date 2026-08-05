@@ -1,5 +1,5 @@
 'use strict';
-/* apportionment.js — domain cost sharing (art. 2.8). Mirrors motor/rateio.py.
+/* apportionment.js — domain cost sharing (art. 3.8). Mirrors motor/rateio.py.
    - 100% of an approved expense falls on the domain's declared, per capita.
    - Individual cap: nobody pays more than APPORTIONMENT_CAP of what their capacity is worth
      today. Whoever contributed nothing pays 0 — the poor's voice stays free BY CONSTRUCTION,

@@ -1,6 +1,6 @@
 'use strict';
 /* commons.js — the guaranteed minimum, the tap, the supply premium, the reserve.
-   Mirrors simulacao/motor/chao.py (art. 3, 4, 5.2-5.3). */
+   Mirrors simulacao/motor/chao.py (art. 7, 8, 9.2-9.3). */
 
 function economicBiomes(state){
   const populated = Object.keys(state.biomes).filter(name => state.biomes[name].members.size);

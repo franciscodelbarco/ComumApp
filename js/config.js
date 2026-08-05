@@ -1,6 +1,6 @@
 'use strict';
 const VERSION = 'comum_app v3.0';
-/* config.js — v5.0 parameters ([N]/[G] values, boundaries, countable-works table).
+/* config.js — v6.1 parameters ([N]/[G] values, boundaries, countable-works table).
    Mirrors simulacao/motor/config.py in substance; names are English here (traceability
    is by Constitution article number in each comment, not by matching the Python spelling). */
 
@@ -30,7 +30,7 @@ const CONFIG = {
   // 9.2 / 9.3 — reserve for the minimum + reinforced mode
   RESERVE_BASE_DAYS: 30, RESERVE_ALERT_TRIGGER: 0.80, REINFORCED_MODE_DAYS: 180,
   PERCENTILE_MARGIN: 1.25, PERCENTILE_WINDOW_DAYS: 365,
-  // 8.3 — the tap's safety margin above the minimum's cost (the rate formula itself is fixed, see commons.js:tapRate)
+  // 8.1 — the tap's safety margin above the minimum's cost (the rate formula itself is fixed, see commons.js:tapRate)
   TAP_MARGIN: 0.10, PERIOD_REVENUE: 200,
   // 7.8 — price the commons accepts rises while a need has no supplier
   SUPPLY_PREMIUM_STEP: 0.50, SUPPLY_PREMIUM_MAX: 5, SUPPLY_PREMIUM_CADENCE_DAYS: 7,
@@ -65,7 +65,7 @@ const CONFIG = {
     WORKS: 'structural',
     BASE_FRACTION: [0.01, 0.5], BASE_POOL_CAP_MIN: [0.01, 0.5], BASE_POOL_CAP_MAX: [0.01, 0.5],
     TAP_MARGIN: [0.01, 0.5],
-    RESERVE_BASE_DAYS: [7, 365], RESERVE_ALERT_TRIGGER: [0.5, 0.99], REINFORCED_MODE_DAYS: [30, 730],
+    RESERVE_BASE_DAYS: [7, 365], RESERVE_ALERT_TRIGGER: [0.5, 0.99], REINFORCED_MODE_DAYS: [30, 720],
     TRUST_THRESHOLD: [1, null], SUSPENSION_GRADE: [2, 5],
     SUPPLY_PREMIUM_STEP: [0.01, 1], SUPPLY_PREMIUM_MAX: [1, 10], SUPPLY_PREMIUM_CADENCE_DAYS: [1, 90],
   },
